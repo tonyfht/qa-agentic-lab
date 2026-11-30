@@ -335,6 +335,7 @@
           "agent": {
             "type": "string",
             "enum": [
+              "estratega",
               "revisor-specs",
               "analista",
               "disenador",

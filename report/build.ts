@@ -3,6 +3,8 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { readQuarantine } from '../qa/quarantine'
 import type { RunResult } from '../qa/results/schema'
+import { buildPlansSite } from '../plans/build'
+import { PLANS_DIR } from '../plans/model'
 import { buildModel } from './model'
 
 // Resolved from the repo root: works the same under tsx, Vitest (ESM) and Playwright (CJS).
@@ -55,7 +57,10 @@ export function buildSite({ root, history, outDir, runDir }: BuildSiteInput): st
     (runId) => existsSync(path.join(outDir, 'runs', runId, 'playwright', 'index.html')),
     readQuarantine(root),
   )
+  // QA-061: the test plan manager travels with the report (and to GitHub Pages) when the plans exist.
+  const plans = existsSync(path.join(root, PLANS_DIR, 'estrategia.md'))
+  if (plans) buildPlansSite(root, path.join(outDir, 'planes'))
   // A script (not JSON fetched at runtime) so file:// works without CORS issues.
-  writeFileSync(path.join(outDir, 'data.js'), `window.QAL_REPORT = ${JSON.stringify(model)};\n`)
+  writeFileSync(path.join(outDir, 'data.js'), `window.QAL_REPORT = ${JSON.stringify({ ...model, plans })};\n`)
   return path.join(outDir, 'index.html')
 }

@@ -16,9 +16,9 @@ Para enseñarlo hay una tienda online pequeña, **La Tienda en Casa**, construid
 cambio pasa por el mismo camino: especificación → código → escenarios en lenguaje natural (Gherkin) → pruebas →
 informe. Puedes recorrerlo con la guía de abajo o ejecutarlo tú mismo.
 
-> **Estado:** laboratorio completo. Los once cambios de la [hoja de ruta](openspec/PROJECT.md#hoja-de-ruta) están
-> hechos: una tienda online con fotos y compra de principio a fin, seis etapas de calidad, once agentes de IA con sus límites y un
-> informe que termina en una recomendación de salida.
+> **Estado:** laboratorio completo. Los cambios de la [hoja de ruta](openspec/PROJECT.md#hoja-de-ruta) están
+> hechos: una tienda online con fotos y compra de principio a fin, seis etapas de calidad, doce agentes de IA con sus
+> límites, planes de prueba generados en caja negra y un informe que termina en una recomendación de salida.
 
 ## Ruta de la visita
 
@@ -38,10 +38,21 @@ Sigue los pasos en orden. Cada uno dice qué abrir y qué deberías ver.
    [`combinaciones.feature`](tests/features/catalog/combinaciones.feature). Verás qué puede y qué **no puede** hacer
    un agente, y su trabajo real: 9 combinaciones *pairwise* de filtros en lugar de 54. La
    [revisión de la spec del catálogo](qa/agents/reviews/catalog.md) es obra del Revisor de specs. Para conocer a
-   los once, lee [Conoce a los agentes](#conoce-a-los-agentes) o abre
+   los doce, lee [Conoce a los agentes](#conoce-a-los-agentes) o abre
    [Agentes de QA en este flujo](https://tonyfht.github.io/qa-agentic-lab/agentes.html) y elige uno: verás en qué
    paradas del ciclo interviene.
-6. **La tienda.** Ejecuta `npm run dev` (ver [Ejecútalo tú](#ejecútalo-tú)) y abre <http://localhost:3400>.
+6. **Sin documentación, un plan de pruebas.** Abre el
+   [gestor de planes](https://tonyfht.github.io/qa-agentic-lab/planes/) (o `npm run plans` y
+   <http://localhost:3430>). Verás lo que el [Estratega de pruebas](.claude/agents/qa-estratega.md) entregó tras
+   recorrer la tienda **en caja negra**, sin leer código ni specs:
+   - el mapa de pantallas;
+   - una estrategia con riesgos y criterios de salida;
+   - planes de humo, regresión, E2E, aceptación y exploratorias, para ejecutar a mano;
+   - ciclos de ejecución y exportación a Excel.
+
+   En *Cobertura*, cuántos requisitos reales descubrió y cuáles se le escaparon. Es el primer paso para un equipo que
+   hoy prueba sin plan; el [guion de la demo](docs/demo-planes.md) lo cuenta en cinco minutos.
+7. **La tienda.** Ejecuta `npm run dev` (ver [Ejecútalo tú](#ejecútalo-tú)) y abre <http://localhost:3400>.
    Verás una tienda online de verdad, con fotos, categorías y ofertas. Busca "algodón" desde la cabecera (encuentra
    artículos escritos sin tilde) y en el catálogo prueba los filtros: se aplican al momento, cada uno queda como un
    chip que se quita con un clic, y en el móvil van en un cajón. Las fotos son de Unsplash y cada una tiene su
@@ -49,41 +60,41 @@ Sigue los pasos en orden. Cada uno dice qué abrir y qué deberías ver.
 
    <img src="docs/assets/tienda-portada.webp" alt="Portada de La Tienda en Casa: banner de temporada, categorías con foto y artículos mejor valorados" width="720">
 
-7. **La API y su contrato.** Con la tienda abierta, mira <http://localhost:3400/api/openapi.json> y
+8. **La API y su contrato.** Con la tienda abierta, mira <http://localhost:3400/api/openapi.json> y
    <http://localhost:3400/api/products?minPrice=19,90&maxPrice=19,90>. Verás el contrato publicado y la misma
    búsqueda que en la web; cada escenario de API comprueba que la respuesta cumple ese contrato.
-8. **El carrito y la tabla de decisión.** Abre
+9. **El carrito y la tabla de decisión.** Abre
    [`cupones-y-totales.feature`](tests/features/cart/cupones-y-totales.feature). Verás una **tabla de decisión**:
    cada fila es una regla de cupón (no existe, caducado, no aplicable, sin mínimo) con el mensaje exacto que ve el
    cliente. Después añade algo al carrito en <http://localhost:3400> y prueba el cupón `VERANO2026` o `BIENVENIDA10`.
-9. **La compra completa y la seguridad.** Entra con `cliente@ejemplo.test` / `Casa2026`, tramita el pedido y paga
+10. **La compra completa y la seguridad.** Entra con `cliente@ejemplo.test` / `Casa2026`, tramita el pedido y paga
    con las [tarjetas de prueba](#tarjetas-de-prueba). Luego abre [`pedidos.feature`](tests/features/orders/pedidos.feature).
    Verás un escenario en el que un cliente intenta abrir el pedido de otro: la tienda responde exactamente igual que
    si no existiera, para no revelar nada.
-10. **Más allá de lo funcional.** Abre [`accesibilidad.feature`](tests/features/experience/accesibilidad.feature) y
+11. **Más allá de lo funcional.** Abre [`accesibilidad.feature`](tests/features/experience/accesibilidad.feature) y
    la [auditoría de experiencia](qa/agents/reviews/experiencia-2026-10-21.md). Verás que una barrera de
    accesibilidad, una página lenta o una prueba de carga con errores paran el pipeline igual que un fallo funcional, y
    cómo el Auditor de experiencia encontró que faltaba el icono de la tienda (y se corrigió). Su
    [antes y después del rediseño](qa/agents/reviews/experiencia-rediseno-2026-10-21.md) enseña lo contrario: un
    cambio grande de la tienda, con fotos, que mantiene Lighthouse en 100.
-11. **Seguridad y cumplimiento.** Abre [`compliance/`](compliance/) y la página <http://localhost:3400/privacidad>.
+12. **Seguridad y cumplimiento.** Abre [`compliance/`](compliance/) y la página <http://localhost:3400/privacidad>.
    Verás que cuatro escáneres (Semgrep, `npm audit`, licencias y OWASP ZAP) corren en cada ejecución, que cada
    excepción está escrita con su motivo en lugar de "apagar" una regla, y que el SBOM de cada ejecución queda como
    evidencia en el artefacto **evidencias-seguridad** de GitHub Actions. Después lee la
    [primera auditoría de seguridad](qa/agents/reviews/seguridad-2026-10-21.md): un agente ordena los hallazgos por
    riesgo real, y el más grave (contraseñas que podían acabar en la URL) lo había marcado la herramienta como
    simplemente informativo.
-12. **Rompe la tienda a propósito.** Ejecuta `npm run qa -- --stage e2e --inject cupon` (o `selector`, o `caida`) y
+13. **Rompe la tienda a propósito.** Ejecuta `npm run qa -- --stage e2e --inject cupon` (o `selector`, o `caida`) y
    después `npm run qa -- --stage report` y `npm run report`. Verás el pipeline en rojo y, en el informe, un aviso de
    demostración y la sección *¿Qué han reparado los agentes?*: el triaje dice de quién es cada fallo antes de que
    nadie abra un log (`cupon` es del producto, `selector` del test y `caida` del entorno). Luego lee lo que hizo el
    [Sanador](qa/agents/reviews/sanador-2026-10-21.md) con el fallo de `selector`: reparó el localizador, y la
    guardia le impidió "curarlo" relajando la aserción.
-13. **El pipeline en GitHub.** Abre la
+14. **El pipeline en GitHub.** Abre la
    [pestaña Actions](https://github.com/tonyfht/qa-agentic-lab/actions/workflows/pipeline.yml) y entra en la última
    ejecución. Verás las etapas por separado y, al final, un resumen con la recomendación de salida, una fila por
    etapa y, si algo ha fallado, el triaje de cada fallo.
-14. **El informe de calidad.** Abre el [informe publicado](https://tonyfht.github.io/qa-agentic-lab/). Verás cada
+15. **El informe de calidad.** Abre el [informe publicado](https://tonyfht.github.io/qa-agentic-lab/). Verás cada
    sección respondiendo a una pregunta:
    - ¿estamos mejor que antes?, ¿dónde se va el tiempo?, ¿dónde están los huecos?;
    - ¿es usable y rápida?, ¿es segura y cumple?;
@@ -92,12 +103,12 @@ Sigue los pasos en orden. Cada uno dice qué abrir y qué deberías ver.
    En la trazabilidad, cada requisito aparece con sus pruebas por tipo: por ejemplo, `CAT-004` cubierto a la vez
    por pruebas de interfaz, de API y unitarias. Arriba, el botón **Agentes de QA en este flujo** abre la página de
    los agentes.
-15. **¿Podemos salir?** Vuelve al principio del [informe publicado](https://tonyfht.github.io/qa-agentic-lab/). Verás
+16. **¿Podemos salir?** Vuelve al principio del [informe publicado](https://tonyfht.github.io/qa-agentic-lab/). Verás
    la recomendación de salida (*sí*, *con reservas* o *no*) con sus motivos y la comparación con la ejecución
    anterior. La calcula una [regla que se puede leer](report/verdict.ts), no la IA. El
    [Reportero](qa/agents/reviews/reportero-2026-10-21.md) la cuenta en lenguaje de negocio y puede discrepar, pero
    no cambiarla. Y la decisión de salir sigue siendo de una persona.
-16. **El gobierno.** Abre la [plantilla de Pull Request](.github/pull_request_template.md). Verás que todo cambio dice
+17. **El gobierno.** Abre la [plantilla de Pull Request](.github/pull_request_template.md). Verás que todo cambio dice
    qué especificación implementa; si no lo dice, el pipeline lo para.
 
 ## Cómo funciona
@@ -139,6 +150,9 @@ deciden.
 
 ```mermaid
 flowchart LR
+  X[("🖥️ Aplicación sin documentar")] --> E["🗺️ Estratega de pruebas<br/>caja negra"]
+  E --> PL[["📋 Planes por tipología<br/>para ejecutar a mano"]]
+  M -.-> E
   S[("📐 Especificaciones")] --> R["🔎 Revisor de specs<br/>ambigüedad y huecos"]
   R --> A["🧭 Analista<br/>requisitos → Gherkin"]
   A --> D["🧮 Diseñador de casos<br/>límites · pairwise · tablas"]
@@ -171,7 +185,7 @@ subagente qa-disenador sobre el catálogo"*) o desde GitHub con el workflow
 
 ## Conoce a los agentes
 
-Once agentes de IA acompañan cada cambio, de la especificación a la recomendación de salida. Cada uno tiene un
+Doce agentes de IA acompañan cada cambio, de la especificación a la recomendación de salida. Cada uno tiene un
 trabajo concreto y algo que **no puede hacer**: así la IA ayuda en todo el ciclo sin decidir por nadie. Para verlos
 sobre el flujo, con lo que hicieron en la última ejecución, abre
 [**Agentes de QA en este flujo**](https://tonyfht.github.io/qa-agentic-lab/agentes.html) en el informe.
@@ -181,6 +195,16 @@ sobre el flujo, con lo que hicieron en la última ejecución, abre
 *En la página puedes elegir cada agente: se resaltan sus paradas y aparece su ficha. Aquí, el Triaje.*
 
 **Requisitos y diseño**
+
+### 🗺️ Estratega de pruebas
+
+Llega a una aplicación de la que nadie le ha contado nada, la recorre con el navegador como un usuario y entrega una
+estrategia de pruebas v1. Incluye el mapa de pantallas, los riesgos y los planes de humo, regresión, E2E, aceptación
+y exploratorias, para que los ejecuten personas.
+- **Interviene en:** requisitos y diseño, cuando todavía no hay especificación.
+- **No puede:** leer el código ni las specs de la aplicación, ni aprobar sus propios casos.
+- **Su trabajo:** [la estrategia de La Tienda en Casa](test-plans/estrategia.md) y el
+  [gestor de planes](https://tonyfht.github.io/qa-agentic-lab/planes/) · [definición](.claude/agents/qa-estratega.md).
 
 ### 🔎 Revisor de specs
 
@@ -307,6 +331,8 @@ npx playwright install chromium
 | Medir rendimiento y carga | `npm run qa -- --stage performance` | Lighthouse en 3 páginas y k6 con 20 usuarios (si está instalado) |
 | Ver el informe con mi histórico | `npm run report` | <http://localhost:3420> |
 | Ver los agentes sobre el flujo | `npm run report` | <http://localhost:3420/agentes.html> |
+| Montar la demo de los planes en un comando | `npm run demo` | Instala, construye y abre <http://localhost:3430> y <http://localhost:3400> ([guion](docs/demo-planes.md)) |
+| Leer y ejecutar los planes de prueba | `npm run plans` | <http://localhost:3430> (o abre `reports/planes/index.html` desde disco) |
 
 **En GitHub, sin instalar nada:** entra en la
 [pestaña Actions](https://github.com/tonyfht/qa-agentic-lab/actions/workflows/pipeline.yml), pulsa **Run workflow** y
@@ -341,6 +367,8 @@ inventados).
 | [`qa/`](qa/) | El orquestador del pipeline (`npm run qa`), el formato de resultados, el registro y las revisiones de los agentes, el triaje, la estabilidad, la cuarentena y la guardia del Sanador |
 | [`compliance/`](compliance/) | La política de licencias y las excepciones de seguridad aceptadas, cada una con su motivo |
 | [`report/`](report/) | El generador del informe de calidad, la recomendación de salida y la página de agentes |
+| [`test-plans/`](test-plans/) | La estrategia y los planes de prueba que generó el Estratega en caja negra, con su plantilla |
+| [`plans/`](plans/) | El gestor de planes de prueba: lectura, validación, ciclos de ejecución y exportación a Excel |
 | [`schemas/`](schemas/) | El formato publicado del resultado de cada ejecución (JSON Schema) |
 | [`.github/`](.github/) | Workflows, plantillas de PR e *issues* y Dependabot |
 

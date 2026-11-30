@@ -126,7 +126,7 @@ Feature: Informe de calidad
     Given un histórico con 2 ejecuciones
     When abro el informe
     And pulso "Agentes de QA en este flujo"
-    Then veo la línea del flujo con 11 paradas y 11 agentes
+    Then veo la línea del flujo con 11 paradas y 12 agentes
 
   @QA-039
   Scenario: Elegir un agente resalta solo sus paradas
@@ -142,7 +142,7 @@ Feature: Informe de calidad
     Given un histórico cuya última ejecución tiene la etapa E2E fallida
     When abro la página de agentes del informe
     Then la parada "E2E" se muestra como fallida
-    And la tabla alternativa lista a los 11 agentes
+    And la tabla alternativa lista a los 12 agentes
 
   @QA-039 @a11y
   Scenario: La página de agentes es accesible

@@ -19,7 +19,9 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run",
     "qa": "tsx qa/run.ts",
-    "report": "tsx report/serve.ts"
+    "report": "tsx report/serve.ts",
+    "plans": "tsx plans/serve.ts",
+    "demo": "node scripts/demo.mjs"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.1.0",

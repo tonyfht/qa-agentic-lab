@@ -1,0 +1,15 @@
+{
+  "inicio": "2026-11-30T18:56:27+01:00",
+  "fin": "2026-11-30T19:21:44+01:00",
+  "minutos": 25,
+  "minutosExploracion": 16,
+  "herramienta": "Playwright MCP",
+  "pantallas": 15,
+  "casos": {
+    "humo": 10,
+    "regresion": 30,
+    "e2e": 6,
+    "uat": 10,
+    "exploratoria": 5
+  }
+}

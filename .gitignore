@@ -25,3 +25,5 @@ next-env.d.ts
 
 # Local SQLite databases (created on first use)
 .data/
+.playwright-mcp/
+test-plans-vivo/

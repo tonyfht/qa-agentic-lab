@@ -4,6 +4,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { expect } from '@playwright/test'
 import { buildSite } from '../../report/build'
+import { AGENTS } from '../../qa/agents/registry'
 import type { RunResult, TestResult } from '../../qa/results/schema'
 import { withTriage } from '../../qa/triage/classify'
 import { sampleRun } from '../support/sample-runs'
@@ -283,7 +284,7 @@ Then('las calles de los demás agentes quedan atenuadas', async ({ world }) => {
   const p = world.popup!
   await expect(p.locator('#flow')).toHaveClass(/has-selection/)
   await expect(p.locator('#flow .lane.on')).toHaveCount(1)
-  await expect(p.locator('#flow .lane[aria-pressed="false"]')).toHaveCount(10)
+  await expect(p.locator('#flow .lane[aria-pressed="false"]')).toHaveCount(AGENTS.length - 1)
 })
 
 Then('su ficha dice {string}', async ({ world }, text: string) => {

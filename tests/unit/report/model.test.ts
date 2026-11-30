@@ -124,6 +124,7 @@ describe('QA-017 Qué ha hecho la IA', () => {
     })
     const { agents } = buildModel([run], () => false)
     expect(agents.byAgent.map((a) => [a.id, a.count])).toEqual([
+      ['estratega', 0],
       ['revisor-specs', 0],
       ['analista', 2],
       ['disenador', 1],

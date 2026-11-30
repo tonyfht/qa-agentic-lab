@@ -69,7 +69,7 @@ describe('QA-043 Diseñador de casos con técnica declarada', () => {
 describe('QA-040 Agentes versionados con función y límites', () => {
   it('los agentes del laboratorio tienen definición completa', () => {
     expect(checkAgentDefinitions(root)).toEqual([])
-    expect(AGENTS.map((a) => a.id)).toEqual(['revisor-specs', 'analista', 'disenador', 'automatizador', 'api', 'auditor-experiencia', 'auditor-seguridad', 'triaje', 'sanador', 'detector-flaky', 'reportero'])
+    expect(AGENTS.map((a) => a.id)).toEqual(['estratega', 'revisor-specs', 'analista', 'disenador', 'automatizador', 'api', 'auditor-experiencia', 'auditor-seguridad', 'triaje', 'sanador', 'detector-flaky', 'reportero'])
   })
 
   it('una definición sin prohibiciones se señala con el agente y la sección', () => {
@@ -143,8 +143,8 @@ describe('QA-049 Auditor de seguridad y cumplimiento', () => {
 })
 
 describe('QA-057 Cada agente declara qué hace y dónde interviene', () => {
-  it('los 11 agentes tienen resumen, prohibición, familia, paradas válidas y una muestra que existe', () => {
-    expect(AGENTS).toHaveLength(11)
+  it('los 12 agentes tienen resumen, prohibición, familia, paradas válidas y una muestra que existe', () => {
+    expect(AGENTS).toHaveLength(12)
     expect(checkAgentFlow(root, AGENTS)).toEqual([])
   })
 
