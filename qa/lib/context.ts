@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import type { RunEvent } from '../results/schema'
 
 export const REPORTS_DIR = 'reports'
 
@@ -24,11 +25,25 @@ export function gitInfo(root: string) {
   }
 }
 
+const CI_EVENTS: Record<string, RunEvent> = {
+  push: 'push',
+  schedule: 'nocturna',
+  workflow_dispatch: 'manual',
+  pull_request: 'pull_request',
+}
+
+/** What triggered a CI run, from GITHUB_EVENT_NAME (QA-071); undefined for an event the pipeline does not use. */
+export function ciEvent(eventName: string | undefined): RunEvent | undefined {
+  return eventName ? CI_EVENTS[eventName] : undefined
+}
+
 export function origin() {
-  if (!isCI()) return { kind: 'local' as const }
-  const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_RUN_NUMBER } = process.env
+  if (!isCI()) return { kind: 'local' as const, event: 'local' as const }
+  const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_RUN_NUMBER, GITHUB_EVENT_NAME } = process.env
+  const event = ciEvent(GITHUB_EVENT_NAME)
   return {
     kind: 'ci' as const,
+    ...(event ? { event } : {}),
     workflowRunUrl: `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}`,
     runNumber: Number(GITHUB_RUN_NUMBER),
   }

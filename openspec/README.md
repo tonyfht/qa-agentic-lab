@@ -16,7 +16,7 @@ Este directorio gobierna el desarrollo de la tienda y del sistema de calidad con
 `QAL-XXX-nombre-descriptivo` (**Q**A **A**gentic **L**ab, 3 dígitos, kebab-case). En el archivo, OpenSpec antepone la
 fecha: `AAAA-MM-DD-qal-XXX-nombre/`.
 
-**Siguiente ID libre: `QAL-012`.**
+**Siguiente ID libre: `QAL-014`.**
 
 ## Estructura de un cambio
 

@@ -1,28 +1,21 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-area="planes">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planes de prueba — QA Agentic Lab</title>
 <link rel="icon" href="assets/logo.svg">
 <link rel="stylesheet" href="assets/plans.css">
+<link rel="stylesheet" href="assets/portal.css">
+<script src="assets/portal-data.js"></script>
 <script src="data.js"></script>
 <script src="assets/csv.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
-<header class="top">
-  <div class="brand">
-    <img src="assets/logo.svg" alt="" class="logo">
-    <div>
-      <div class="title">Planes de prueba</div>
-      <div class="sub" id="app-meta"></div>
-    </div>
-  </div>
-  <div class="origin" id="origin" data-testid="origin"></div>
-</header>
+<script src="assets/portal.js"></script>
 <div class="layout">
-  <nav class="side" aria-label="Secciones del gestor">
+  <nav class="side subnav" aria-label="Secciones del gestor">
     <ul id="nav">
       <li><a href="#resumen" data-view="resumen">Resumen</a></li>
       <li><a href="#estrategia" data-view="estrategia">Estrategia</a></li>
@@ -33,6 +26,10 @@
     </ul>
   </nav>
   <main id="main" tabindex="-1">
+    <div class="top">
+      <div><span class="title">Planes de prueba</span> · <span class="sub" id="app-meta"></span></div>
+      <div class="origin" id="origin" data-testid="origin"></div>
+    </div>
     <section id="view-resumen" class="view" aria-labelledby="h-resumen">
       <h1 id="h-resumen">De no tener nada a un plan de pruebas</h1>
       <p class="lead">El Estratega de pruebas recorrió la aplicación <b>en caja negra</b>, sin documentación, sin código y sin especificaciones, y dejó esta estrategia v1. Las personas la revisan, la aprueban y la ejecutan.</p>

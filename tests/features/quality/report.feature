@@ -108,6 +108,12 @@ Feature: Informe de calidad
     And la comparación con la ejecución anterior muestra "Tests superados"
 
   @QA-037
+  Scenario: Una lectura del Reportero de otra ejecución lo dice
+    Given un histórico cuya lectura del Reportero es anterior a la última ejecución
+    When abro el informe
+    Then la lectura del Reportero dice que se escribió sobre la ejecución "#1"
+
+  @QA-037
   Scenario: Sin lectura del Reportero la sección lo dice
     Given un histórico con 2 ejecuciones
     When abro el informe
@@ -125,8 +131,9 @@ Feature: Informe de calidad
   Scenario: Desde el informe se abren los agentes de QA en el flujo
     Given un histórico con 2 ejecuciones
     When abro el informe
-    And pulso "Agentes de QA en este flujo"
-    Then veo la línea del flujo con 11 paradas y 12 agentes
+    And elijo el área "Agentes" en la barra superior
+    Then estoy en el área "Agentes" con la barra común
+    And veo la línea del flujo con 11 paradas y 12 agentes
 
   @QA-039
   Scenario: Elegir un agente resalta solo sus paradas
@@ -150,3 +157,69 @@ Feature: Informe de calidad
     When abro la página de agentes del informe
     And elijo al agente "Triaje"
     Then la página no tiene violaciones de accesibilidad graves ni críticas
+
+  @QA-068 @smoke
+  Scenario: Desde el informe se va a los planes con la misma barra
+    Given un histórico con 2 ejecuciones
+    When abro el informe
+    And elijo el área "Planes de prueba" en la barra superior
+    Then estoy en el área "Planes de prueba" con la barra común
+
+  @QA-068
+  Scenario: Las tres áreas caben en una pantalla estrecha
+    Given un histórico con 2 ejecuciones
+    Then ninguna de las tres áreas se sale por la derecha a 375 px
+
+  @QA-069
+  Scenario: Una pestaña se abre desde un enlace
+    Given un histórico con 2 ejecuciones
+    When abro el informe en la pestaña "tiempos"
+    Then se muestra la pestaña "Tiempos" y las demás están ocultas
+
+  @QA-069
+  Scenario: Cada pestaña responde su pregunta
+    Given un histórico con 3 ejecuciones
+    When abro el informe
+    Then cada pestaña muestra su contenido con su pregunta
+
+  @QA-069 @a11y
+  Scenario: El informe en pestañas es accesible
+    Given un histórico con 2 ejecuciones
+    When abro el informe
+    Then la página no tiene violaciones de accesibilidad graves ni críticas
+
+  @QA-070
+  Scenario: El resumen muestra los indicadores principales
+    Given un histórico cuya última ejecución en verde fue hace 3 días y las posteriores fallaron
+    When abro el informe
+    Then veo los ocho indicadores principales
+    And el indicador "Días en rojo" dice "3 días"
+    And el indicador "Tasa de éxito del pipeline" dice "33 %"
+
+  @QA-071
+  Scenario: Las ejecuciones se filtran por tipo y se ve su detalle
+    Given un histórico con ejecuciones de push y nocturnas
+    When abro el informe
+    And en Ejecuciones elijo el tipo "Nocturna"
+    Then solo veo 2 ejecuciones de tipo "nocturna"
+    When elijo la ejecución "#5"
+    Then su detalle muestra sus etapas y su resultado "Rojo"
+
+  @QA-071
+  Scenario: Las ejecuciones antiguas aparecen sin tipo
+    Given un histórico con ejecuciones de push y nocturnas
+    When abro el informe
+    And en Ejecuciones elijo el tipo "Sin dato"
+    Then solo veo 1 ejecuciones de tipo "sin-dato"
+
+  @QA-072
+  Scenario: Tiempos dice la duración típica y la peor habitual
+    Given un histórico con duraciones de "90, 150, 200, 250" segundos
+    When abro el informe en la pestaña "tiempos"
+    Then Tiempos muestra la mediana "2 min 30 s" y el percentil 95 "4 min 10 s"
+
+  @QA-072
+  Scenario: Con una sola ejecución la mediana y el p95 son su duración
+    Given un histórico con duraciones de "150" segundos
+    When abro el informe en la pestaña "tiempos"
+    Then Tiempos muestra la mediana "2 min 30 s" y el percentil 95 "2 min 30 s"

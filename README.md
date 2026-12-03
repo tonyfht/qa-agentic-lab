@@ -39,8 +39,8 @@ Sigue los pasos en orden. Cada uno dice qué abrir y qué deberías ver.
    un agente, y su trabajo real: 9 combinaciones *pairwise* de filtros en lugar de 54. La
    [revisión de la spec del catálogo](qa/agents/reviews/catalog.md) es obra del Revisor de specs. Para conocer a
    los doce, lee [Conoce a los agentes](#conoce-a-los-agentes) o abre
-   [Agentes de QA en este flujo](https://tonyfht.github.io/qa-agentic-lab/agentes.html) y elige uno: verás en qué
-   paradas del ciclo interviene.
+   el área [Agentes](https://tonyfht.github.io/qa-agentic-lab/agentes.html) del portal y elige uno: verás en qué
+   paradas del ciclo interviene y qué hace.
 6. **Sin documentación, un plan de pruebas.** Abre el
    [gestor de planes](https://tonyfht.github.io/qa-agentic-lab/planes/) (o `npm run plans` y
    <http://localhost:3430>). Verás lo que el [Estratega de pruebas](.claude/agents/qa-estratega.md) entregó tras
@@ -94,15 +94,21 @@ Sigue los pasos en orden. Cada uno dice qué abrir y qué deberías ver.
    [pestaña Actions](https://github.com/tonyfht/qa-agentic-lab/actions/workflows/pipeline.yml) y entra en la última
    ejecución. Verás las etapas por separado y, al final, un resumen con la recomendación de salida, una fila por
    etapa y, si algo ha fallado, el triaje de cada fallo.
-15. **El informe de calidad.** Abre el [informe publicado](https://tonyfht.github.io/qa-agentic-lab/). Verás cada
-   sección respondiendo a una pregunta:
-   - ¿estamos mejor que antes?, ¿dónde se va el tiempo?, ¿dónde están los huecos?;
-   - ¿es usable y rápida?, ¿es segura y cumple?;
-   - ¿es estable la suite?, ¿qué han reparado los agentes?, ¿qué ha hecho la IA?
+15. **El portal de calidad.** Abre el [portal publicado](https://tonyfht.github.io/qa-agentic-lab/). Verás una
+   barra común con sus tres áreas: **Calidad** (el informe), **Planes de prueba** y **Agentes**. El área Calidad se
+   ordena en pestañas, cada una con su pregunta y su enlace directo:
+   - [Resumen](https://tonyfht.github.io/qa-agentic-lab/#resumen): ¿podemos salir?, con ocho indicadores (tasa de
+     éxito, días en rojo, duración frente a su mediana…);
+   - [Ejecuciones](https://tonyfht.github.io/qa-agentic-lab/#ejecuciones): el histórico, filtrable por tipo (push,
+     nocturna, manual), con el detalle de cada ejecución;
+   - [Tendencias](https://tonyfht.github.io/qa-agentic-lab/#tendencias) y
+     [Tiempos](https://tonyfht.github.io/qa-agentic-lab/#tiempos): ¿estamos mejor?, ¿dónde se va el tiempo?;
+   - [Cobertura](https://tonyfht.github.io/qa-agentic-lab/#cobertura): pirámide de pruebas, huecos y trazabilidad;
+   - [Experiencia](https://tonyfht.github.io/qa-agentic-lab/#experiencia) y
+     [Estabilidad](https://tonyfht.github.io/qa-agentic-lab/#estabilidad): usable, rápida, segura y fiable.
 
    En la trazabilidad, cada requisito aparece con sus pruebas por tipo: por ejemplo, `CAT-004` cubierto a la vez
-   por pruebas de interfaz, de API y unitarias. Arriba, el botón **Agentes de QA en este flujo** abre la página de
-   los agentes.
+   por pruebas de interfaz, de API y unitarias.
 16. **¿Podemos salir?** Vuelve al principio del [informe publicado](https://tonyfht.github.io/qa-agentic-lab/). Verás
    la recomendación de salida (*sí*, *con reservas* o *no*) con sus motivos y la comparación con la ejecución
    anterior. La calcula una [regla que se puede leer](report/verdict.ts), no la IA. El
@@ -187,8 +193,8 @@ subagente qa-disenador sobre el catálogo"*) o desde GitHub con el workflow
 
 Doce agentes de IA acompañan cada cambio, de la especificación a la recomendación de salida. Cada uno tiene un
 trabajo concreto y algo que **no puede hacer**: así la IA ayuda en todo el ciclo sin decidir por nadie. Para verlos
-sobre el flujo, con lo que hicieron en la última ejecución, abre
-[**Agentes de QA en este flujo**](https://tonyfht.github.io/qa-agentic-lab/agentes.html) en el informe.
+sobre el flujo, con lo que hicieron en la última ejecución, abre el área
+[**Agentes**](https://tonyfht.github.io/qa-agentic-lab/agentes.html) del portal.
 
 <a href="https://tonyfht.github.io/qa-agentic-lab/agentes.html"><img src="docs/assets/agentes-flujo.webp" alt="Página Agentes de QA en este flujo: la línea del ciclo con sus paradas, del requisito al informe, y una calle por agente; el Triaje aparece seleccionado e interviene en el informe y tras un fallo" width="760"></a>
 

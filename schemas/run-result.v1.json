@@ -38,6 +38,16 @@
             "ci"
           ]
         },
+        "event": {
+          "type": "string",
+          "enum": [
+            "push",
+            "nocturna",
+            "manual",
+            "pull_request",
+            "local"
+          ]
+        },
         "workflowRunUrl": {
           "type": "string",
           "format": "uri"

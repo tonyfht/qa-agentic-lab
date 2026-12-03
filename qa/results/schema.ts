@@ -8,6 +8,8 @@ export const SCHEMA_VERSION = 1 as const
 
 export const REQUIREMENT_ID = /^[A-Z]+-\d{3}$/
 
+export const RunEvent = z.enum(['push', 'nocturna', 'manual', 'pull_request', 'local'])
+
 export const StageStatus = z.enum(['passed', 'failed', 'skipped', 'not_run'])
 export const TestStatus = z.enum(['passed', 'failed', 'flaky', 'skipped'])
 
@@ -69,6 +71,8 @@ export const RunResult = z.object({
   finishedAt: z.iso.datetime(),
   origin: z.object({
     kind: z.enum(['local', 'ci']),
+    // What triggered the run (QAL-013, QA-071). Optional: runs recorded before it read as "sin dato".
+    event: RunEvent.optional(),
     workflowRunUrl: z.url().optional(),
     runNumber: z.number().int().positive().optional(),
   }),
@@ -84,6 +88,7 @@ export const RunResult = z.object({
   injectedDefect: z.enum(DEFECT_IDS as [string, ...string[]]).optional(),
 })
 
+export type RunEvent = z.infer<typeof RunEvent>
 export type StageStatus = z.infer<typeof StageStatus>
 export type TestStatus = z.infer<typeof TestStatus>
 export type StageResult = z.infer<typeof StageResult>

@@ -29,17 +29,7 @@
     return
   }
 
-  // Header and status
   const run = data.run
-  const when = new Date(run.finishedAt).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })
-  $('run-meta').innerHTML =
-    `Ejecución <b>${esc(run.label)}</b> · rama <code>${esc(run.branch)}</code> · commit <code>${esc(run.sha)}</code><br>` +
-    `${run.workflowRunUrl ? `<a href="${esc(run.workflowRunUrl)}">${esc(run.origin)}</a>` : esc(run.origin)} · ${esc(when)} · ` +
-    '<button class="toggle" id="theme" type="button">Cambiar tema</button>' +
-    '<a class="toggle flow-link" href="agentes.html" target="_blank" rel="noopener" data-testid="agents-flow-link">Agentes de QA en este flujo ↗</a>' +
-    (data.plans
-      ? '<a class="toggle flow-link" href="planes/index.html" target="_blank" rel="noopener" data-testid="plans-link">Planes de prueba ↗</a>'
-      : '')
 
   // Executive summary: release recommendation, comparison and the Reportero's reading (QA-036, QA-037)
   const exec = data.executive
@@ -60,18 +50,37 @@
   )
   const repo = 'https://github.com/tonyfht/qa-agentic-lab/blob/main/'
   $('exec-reporter').innerHTML = exec.reporter
-    ? `<p>${esc(exec.reporter.summary)}</p><p class="nodetail">${esc(new Date(exec.reporter.date).toLocaleDateString('es-ES'))} · ${esc(exec.reporter.change)} · ${exec.reporter.artifacts
+    ? `${reporterAbout(exec.reporter)}<p>${esc(exec.reporter.summary)}</p><p class="nodetail">${esc(new Date(exec.reporter.date).toLocaleDateString('es-ES'))} · ${esc(exec.reporter.change)} · ${exec.reporter.artifacts
         .map((p) => `<a href="${repo}${esc(p)}">${esc(p)}</a>`)
         .join(' · ')}</p>`
     : '<p class="nodetail" data-testid="reporter-none">El Reportero todavía no ha escrito ninguna lectura.</p>'
 
-  $('kpis').innerHTML = data.kpis
-    .map(
-      (k) =>
-        `<div class="tile"><div class="label">${esc(k.label)}</div><div class="value">${esc(k.value)}</div>` +
-        `<div class="delta ${k.trend ?? ''}">${esc(k.delta ?? 'Primera ejecución: sin comparación todavía')}</div></div>`,
-    )
-    .join('')
+  // QA-037: a reading written about an earlier run says so, instead of sitting next to a verdict it may contradict.
+  function reporterAbout(r) {
+    if (r.about && r.about.current) return ''
+    $('exec-reporter').classList.add('stale')
+    const which = r.about ? `sobre la ejecución ${esc(r.about.label)}` : 'antes de la primera ejecución del histórico'
+    return `<p class="stale-note" data-testid="reporter-stale">Lectura escrita ${which}, no sobre la actual (${esc(run.label)}).</p>`
+  }
+
+  // QA-070: headline indicators, each with its sparkline of the last runs.
+  function spark(values, color) {
+    if (values.length < 2) return ''
+    const w = 200, h = 34, max = Math.max(...values), min = Math.min(...values), range = max - min || 1
+    const pts = values.map((v, i) => `${((i / (values.length - 1)) * (w - 4) + 2).toFixed(1)},${(h - 4 - ((v - min) / range) * (h - 10)).toFixed(1)}`).join(' ')
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`
+  }
+  function renderInsights() {
+    $('insights').innerHTML = data.insights
+      .map((k) => {
+        const tone = k.good === null ? '' : k.good ? 'better' : 'worse'
+        const color = css(k.alert ? '--critical' : '--brand')
+        return `<div class="tile ins${k.alert ? ' alert' : ''}" data-insight="${esc(k.id)}"><div class="label">${esc(k.label)}</div>` +
+          `<div class="value">${esc(k.value)}${k.unit ? ` <small>${esc(k.unit)}</small>` : ''}</div>` +
+          `<div class="delta ${tone}">${esc(k.note)}</div>${spark(k.spark, color)}</div>`
+      })
+      .join('')
+  }
 
   $('pipeline').innerHTML = data.stages
     .map(
@@ -487,6 +496,8 @@
       charts.push(sb)
     }
 
+    renderPortalCharts(textStyle, tooltip, axis)
+
     const agEl = $('agents-chart')
     if (totalActions === 0) {
       agEl.className = 'chart short empty'
@@ -512,13 +523,207 @@
     }
   }
 
-  render()
-  window.addEventListener('resize', () => charts.forEach((c) => c.resize()))
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render)
-  $('theme').addEventListener('click', () => {
-    const root = document.documentElement
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
-    root.dataset.theme = dark ? 'light' : 'dark'
-    render()
+  // QA-071: the history by what triggered each run, and the detail of the one chosen.
+  const EVENTS = [['', 'Todas'], ['push', 'Cada cambio (push)'], ['nocturna', 'Nocturna'], ['manual', 'Manual'], ['pull_request', 'Pull request'], ['local', 'Local'], ['sin-dato', 'Sin dato']]
+  const EVENT_LABEL = { push: 'push', nocturna: 'nocturna', manual: 'manual', pull_request: 'pull request', local: 'local', 'sin-dato': 'sin dato' }
+  const present = new Set(data.runs.map((r) => r.event))
+  let eventFilter = ''
+  let chosen = data.runs[0] && data.runs[0].runId
+  $('event-filter').innerHTML = EVENTS.filter(([k]) => k === '' || present.has(k))
+    .map(([k, label]) => `<button type="button" class="pill" data-event="${k}" aria-pressed="${k === ''}">${esc(label)}</button>`)
+    .join('')
+  $('event-filter').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-event]')
+    if (!b) return
+    eventFilter = b.dataset.event
+    $('event-filter').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    renderRuns()
   })
+  const dateTime = (d) => new Date(d).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  const median = (xs) => {
+    const sorted = [...xs].sort((a, b) => a - b)
+    return sorted.length ? sorted[Math.ceil(sorted.length / 2) - 1] : 0
+  }
+  const runBadge = (r) => badge(r.status === 'passed' ? 'passed' : 'failed', r.status === 'passed' ? '✔ Verde' : '✖ Rojo')
+  function renderRuns() {
+    const list = data.runs.filter((r) => !eventFilter || r.event === eventFilter)
+    const green = list.filter((r) => r.status === 'passed').length
+    $('runs-kpis').innerHTML =
+      kpi('Ejecuciones', String(list.length), null, eventFilter ? `de tipo ${EVENT_LABEL[eventFilter]}` : 'de todos los tipos') +
+      kpi('En verde', list.length ? `${Math.round((green / list.length) * 100)} %` : '—', null, `${green} de ${list.length}`) +
+      kpi('Duración mediana', list.length ? seconds(median(list.map((r) => r.durationMs))) : '—', null, 'de estas ejecuciones')
+    $('runs-table').innerHTML =
+      '<thead><tr><th>Ejecución</th><th>Fecha</th><th>Tipo</th><th>Resultado</th><th>Tests</th><th>Duración</th></tr></thead><tbody>' +
+      list
+        .map(
+          (r) =>
+            `<tr data-run="${esc(r.runId)}" data-event="${esc(r.event)}"${r.runId === chosen ? ' class="sel"' : ''}>` +
+            `<td><button type="button" class="linklike" aria-pressed="${r.runId === chosen}">${esc(r.label)}</button></td>` +
+            `<td>${esc(dateTime(r.startedAt))}</td><td><span class="badge skipped">${esc(EVENT_LABEL[r.event])}</span></td>` +
+            `<td>${runBadge(r)}</td><td>${r.passed} / ${r.total}</td><td>${seconds(r.durationMs)}</td></tr>`,
+        )
+        .join('') +
+      '</tbody>'
+    renderRunDetail()
+  }
+  function renderRunDetail() {
+    const r = data.runs.find((x) => x.runId === chosen)
+    if (!r) {
+      $('run-detail').innerHTML = '<p class="nodetail">Elige una ejecución.</p>'
+      return
+    }
+    $('run-detail').innerHTML =
+      `<h3>Ejecución ${esc(r.label)} ${runBadge(r)}</h3>` +
+      `<p class="nodetail">${esc(dateTime(r.startedAt))} · ${esc(EVENT_LABEL[r.event])} · commit <code>${esc(r.sha)}</code> · ${seconds(r.durationMs)}` +
+      `${r.workflowRunUrl ? ` · <a href="${esc(r.workflowRunUrl)}">ver en GitHub Actions</a>` : ''}</p>` +
+      `<ol class="pipeline compact">${r.stages
+        .map(
+          (s) =>
+            `<li class="stage ${s.status}"><div class="name">${esc(s.name)}</div><div class="dur">${esc(STAGE_LABEL[s.status])} ${
+              s.status === 'passed' || s.status === 'failed' ? seconds(s.durationMs) : ''
+            }</div></li>`,
+        )
+        .join('')}</ol>` +
+      (r.failedCount
+        ? `<p><b>Tests fallidos (${r.failedCount})</b></p><ul>${r.failedTests.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`
+        : '<p class="nodetail">Ningún test falló en esta ejecución.</p>')
+  }
+  $('runs-table').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-run]')
+    if (!tr) return
+    chosen = tr.dataset.run
+    renderRuns()
+  })
+  renderRuns()
+
+  // QA-072: typical duration, the slowest stage and the slowest tests.
+  const avgByStage = data.stageTimeline.stages.map((s, i) => ({
+    name: s.name,
+    ms: data.stageTimeline.runs.reduce((n, r) => n + r.byStage[i], 0) / Math.max(1, data.stageTimeline.runs.length),
+  }))
+  const slowestStage = [...avgByStage].sort((a, b) => b.ms - a.ms)[0]
+  $('times-kpis').innerHTML =
+    kpi('Mediana (p50)', seconds(data.durations.p50Ms), null, `en ${data.durations.runs} ejecuciones`) +
+    kpi('Percentil 95', seconds(data.durations.p95Ms), null, 'solo 1 de cada 20 tarda más') +
+    kpi('Etapa más lenta', slowestStage ? slowestStage.name : '—', null, slowestStage ? `${seconds(Math.round(slowestStage.ms))} de media` : '')
+  $('slowest').innerHTML = data.slowest.length
+    ? table(['Test', 'Tipo', 'Duración'], data.slowest.map((t) => [esc(t.title), esc(t.kind), seconds(t.durationMs)]))
+    : '<p class="nodetail">Sin tests en esta ejecución.</p>'
+  $('stage-timeline-table').innerHTML = table(
+    ['Ejecución', ...data.stageTimeline.stages.map((s) => s.name), 'Total'],
+    data.stageTimeline.runs.map((r) => [esc(r.label), ...r.byStage.map(seconds), seconds(r.totalMs)]),
+  )
+  $('pyramid-table').innerHTML = table(['Tipología', 'Pruebas'], data.pyramid.map((p) => [esc(p.kind), p.count]))
+  $('success-table').innerHTML = table(['Ejecución', '% en verde (10 anteriores)'], data.successTrend.map((r) => [esc(r.label), `${r.pct} %`]))
+  $('blocking-table').innerHTML = table(['Ejecución', 'Hallazgos que bloquean'], data.successTrend.map((r) => [esc(r.label), r.blocking]))
+
+  function renderPortalCharts(textStyle, tooltip, axis) {
+    const labels = data.successTrend.map((r) => r.label)
+    const sc = echarts.init($('success-trend'))
+    sc.setOption({
+      textStyle,
+      tooltip: { ...tooltip, trigger: 'axis', valueFormatter: (v) => `${v} %` },
+      grid: { left: 48, right: 16, top: 16, bottom: 28 },
+      xAxis: { type: 'category', data: labels, ...axis, splitLine: { show: false } },
+      yAxis: { type: 'value', min: 0, max: 100, ...axis, axisLabel: { color: css('--muted'), formatter: (v) => `${v} %` } },
+      series: [{ type: 'line', data: data.successTrend.map((r) => r.pct), symbolSize: 6, areaStyle: { opacity: 0.12, color: css('--series-1') }, lineStyle: { width: 2, color: css('--series-1') }, itemStyle: { color: css('--series-1') } }],
+    })
+    charts.push(sc)
+
+    const bk = echarts.init($('blocking-trend'))
+    bk.setOption({
+      textStyle,
+      tooltip: { ...tooltip, trigger: 'axis', axisPointer: { type: 'shadow' } },
+      grid: { left: 36, right: 16, top: 16, bottom: 28 },
+      xAxis: { type: 'category', data: labels, ...axis, splitLine: { show: false } },
+      yAxis: { type: 'value', minInterval: 1, ...axis },
+      series: [{ type: 'bar', barMaxWidth: 18, data: data.successTrend.map((r) => r.blocking), itemStyle: { color: css('--critical'), borderRadius: [3, 3, 0, 0] } }],
+    })
+    charts.push(bk)
+
+    const palette = ['--series-1', '--series-2', '--series-3', '--series-4', '--brand', '--accent', '--skipped']
+    const tl = echarts.init($('stage-timeline'))
+    tl.setOption({
+      textStyle,
+      tooltip: { ...tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (v) => seconds(v) },
+      legend: { top: 0, textStyle, icon: 'roundRect', itemWidth: 10, itemHeight: 10 },
+      grid: { left: 64, right: 16, top: 56, bottom: 28 },
+      xAxis: { type: 'category', data: data.stageTimeline.runs.map((r) => r.label), ...axis, splitLine: { show: false } },
+      yAxis: { type: 'value', ...axis, axisLabel: { color: css('--muted'), formatter: (v) => seconds(v) } },
+      series: data.stageTimeline.stages.map((s, i) => ({
+        name: s.name,
+        type: 'bar',
+        stack: 't',
+        barMaxWidth: 26,
+        data: data.stageTimeline.runs.map((r) => r.byStage[i]),
+        itemStyle: { color: css(palette[i % palette.length]), borderColor: css('--surface'), borderWidth: 1 },
+        ...(i === 0
+          ? {
+              markLine: {
+                symbol: 'none',
+                silent: true,
+                lineStyle: { color: css('--muted'), type: 'dashed' },
+                label: { color: css('--ink-2'), position: 'insideEndTop', formatter: (p) => `${p.name} ${seconds(p.value)}` },
+                data: [
+                  { name: 'p50', yAxis: data.durations.p50Ms },
+                  { name: 'p95', yAxis: data.durations.p95Ms },
+                ],
+              },
+            }
+          : {}),
+      })),
+    })
+    charts.push(tl)
+
+    const py = echarts.init($('pyramid'))
+    py.setOption({
+      textStyle,
+      tooltip: { ...tooltip, trigger: 'item', formatter: (p) => `${p.name}: ${p.value} pruebas` },
+      grid: { left: 110, right: 48, top: 8, bottom: 24 },
+      xAxis: { type: 'value', minInterval: 1, ...axis },
+      yAxis: { type: 'category', inverse: true, data: data.pyramid.map((p) => p.kind), ...axis, axisLabel: { color: css('--ink-2') } },
+      series: [{ type: 'bar', barMaxWidth: 20, data: data.pyramid.map((p) => p.count), itemStyle: { color: css('--brand'), borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: css('--ink-2') } }],
+    })
+    charts.push(py)
+  }
+
+  // QA-069: tabs. The tab lives in the URL (#tiempos) so it can be linked; charts are resized once visible.
+  const TABS = [...document.querySelectorAll('[role="tab"]')].map((t) => t.dataset.tab)
+  function showTab(fromHash) {
+    const wanted = location.hash.slice(1)
+    const tab = TABS.includes(wanted) ? wanted : 'resumen'
+    document.querySelectorAll('[role="tab"]').forEach((t) => {
+      const on = t.dataset.tab === tab
+      t.setAttribute('aria-selected', String(on))
+      t.tabIndex = on ? 0 : -1
+    })
+    document.querySelectorAll('[role="tabpanel"]').forEach((p) => (p.hidden = p.id !== `p-${tab}`))
+    charts.forEach((c) => c.resize())
+    if (fromHash) window.scrollTo(0, 0)
+  }
+  $('tabs').addEventListener('click', (e) => {
+    const t = e.target.closest('[role="tab"]')
+    if (t) location.hash = t.dataset.tab
+  })
+  $('tabs').addEventListener('keydown', (e) => {
+    const i = TABS.indexOf(document.activeElement.dataset.tab)
+    if (i < 0 || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return
+    e.preventDefault()
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length
+    location.hash = TABS[next]
+    $(`t-${TABS[next]}`).focus()
+  })
+  window.addEventListener('hashchange', () => showTab(true))
+
+  renderInsights()
+  render()
+  showTab(false)
+  window.addEventListener('resize', () => charts.forEach((c) => c.resize()))
+  const redraw = () => {
+    renderInsights()
+    render()
+    charts.forEach((c) => c.resize())
+  }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw)
+  window.addEventListener('qal-theme', redraw)
 })()

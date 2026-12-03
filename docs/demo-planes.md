@@ -29,6 +29,9 @@ Ctrl+C lo para todo. Las siguientes veces, `npm run demo -- --sin-build` arranca
 El gestor también funciona sin servidor ni red: abre `reports/planes/index.html` desde disco después de un primer
 `npm run demo`.
 
+Sin instalar nada, el mismo gestor está publicado dentro del portal de calidad:
+<https://tonyfht.github.io/qa-agentic-lab/planes/>.
+
 ## Antes de empezar
 
 - Entorno levantado con `npm run demo`.
@@ -52,7 +55,7 @@ El gestor también funciona sin servidor ni red: abre `reports/planes/index.html
 | 3:50 | **Gobierno**: la línea *Generado por IA → Revisado → Aprobado* | «La IA propone; vuestro equipo revisa y aprueba. Ningún caso se da por bueno sin una persona, y queda quién y cuándo.» |
 | 4:05 | **Ciclos de ejecución**: crea «Humo, versión 2.3», marca dos casos y exporta | «Así se ejecuta un plan: cada persona marca pasa, falla o bloqueado con un comentario, y el avance se ve al momento. Y si mañana usáis Excel o un gestor, se exporta.» |
 | 4:30 | **Cobertura** | «La prueba de que funciona: esta aplicación sí tiene especificación, pero el agente no la leyó. De los requisitos funcionales, descubrió los que ves; y estos se le escaparon, con su motivo. Por eso hay revisión humana.» |
-| 4:50 | **El cierre**: el [informe de calidad](https://tonyfht.github.io/qa-agentic-lab/) y [Agentes de QA en este flujo](https://tonyfht.github.io/qa-agentic-lab/agentes.html) | «Este es el primer paso. El destino es este laboratorio: los mismos planes convertidos en pruebas automáticas, un pipeline con puertas de calidad y doce agentes que diseñan, reparan y explican. Pero se empieza por tener un plan.» |
+| 4:50 | **El cierre**: el [portal de calidad](https://tonyfht.github.io/qa-agentic-lab/), con la barra de arriba: [Calidad](https://tonyfht.github.io/qa-agentic-lab/#resumen), [Tiempos](https://tonyfht.github.io/qa-agentic-lab/#tiempos) y [Agentes](https://tonyfht.github.io/qa-agentic-lab/agentes.html#agente=estratega) | «Este es el primer paso. El destino es este laboratorio: los mismos planes convertidos en pruebas automáticas, un pipeline con puertas de calidad y doce agentes que diseñan, reparan y explican. Pero se empieza por tener un plan.» |
 
 ## El fragmento en vivo
 

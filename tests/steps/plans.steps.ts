@@ -85,10 +85,11 @@ Then('el gestor no ha hecho peticiones fuera del propio fichero', async ({ world
 })
 
 Then('el informe enlaza a {string}', async ({ page }, name: string) => {
-  const link = page.getByRole('link', { name: new RegExp(name) })
+  // QA-068: the manager is an area of the portal, in the shared bar, opened in the same tab.
+  const link = page.getByRole('navigation', { name: 'Áreas del portal' }).getByRole('link', { name, exact: true })
   await expect(link).toHaveAttribute('href', 'planes/index.html')
-  const [popup] = await Promise.all([page.waitForEvent('popup'), link.click()])
-  await expect(popup.getByRole('heading', { name: 'De no tener nada a un plan de pruebas' })).toBeVisible()
+  await link.click()
+  await expect(page.getByRole('heading', { name: 'De no tener nada a un plan de pruebas' })).toBeVisible()
 })
 
 When('creo el ciclo {string} del plan {string}', async ({ page }, name: string, plan: string) => {
