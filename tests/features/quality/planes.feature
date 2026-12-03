@@ -20,6 +20,14 @@ Feature: Gestor de planes de prueba
     Then el caso muestra precondiciones, técnica, pantalla de origen y cada paso con su resultado esperado
 
   @QA-061
+  Scenario: Un caso con tabla de decisión muestra su tabla de datos
+    Given el gestor de planes generado desde test-plans
+    When abro el gestor de planes
+    And elijo la tipología "Regresión"
+    And abro el caso "REG-016"
+    Then el caso muestra su tabla de datos de prueba con todas sus filas
+
+  @QA-061
   Scenario: El gestor funciona desde disco sin red
     Given el gestor de planes generado desde test-plans
     When abro el gestor de planes

@@ -58,6 +58,24 @@ describe('QA-059 Plantilla de los casos de prueba', () => {
     expect(checkCase(c, 'regresion', screens)).toEqual([])
   })
 
+  it('los datos de prueba en tabla se leen con su cabecera y sus filas', () => {
+    const c = parseCase(
+      REG.replace('- Cupón BIENVENIDA10', '| Subtotal | Resultado |\n|---|---|\n| 29,99 € | No se aplica |\n| 30,00 € | Se aplica |'),
+      'test-plans/casos/regresion/REG-001.md',
+    )
+    expect(c.datos).toEqual([])
+    expect(c.datosTabla).toEqual({ cabecera: ['Subtotal', 'Resultado'], filas: [['29,99 €', 'No se aplica'], ['30,00 €', 'Se aplica']] })
+    expect(checkCase(c, 'regresion', screens)).toEqual([])
+  })
+
+  it('el texto que el gestor no mostraría se señala, en vez de perderse', () => {
+    const c = parseCase(REG.replace('- Carrito vacío.', 'Carrito vacío, sin guion.'), 'test-plans/casos/regresion/REG-001.md')
+    expect(checkCase(c, 'regresion', screens)).toEqual([
+      'test-plans/casos/regresion/REG-001.md: sin precondiciones',
+      'test-plans/casos/regresion/REG-001.md: el gestor no mostraría «Precondiciones: Carrito vacío, sin guion.» (usa una lista o, en datos, una tabla)',
+    ])
+  })
+
   it('un paso sin resultado esperado se señala con fichero y paso', () => {
     const c = parseCase(REG.replace('| Mensaje: no alcanza el mínimo |', '|  |'), 'test-plans/casos/regresion/REG-001.md')
     expect(checkCase(c, 'regresion', screens)).toEqual(['test-plans/casos/regresion/REG-001.md: el paso 1 no tiene resultado esperado'])

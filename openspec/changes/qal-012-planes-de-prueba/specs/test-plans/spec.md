@@ -26,6 +26,11 @@ Cada caso de `test-plans/casos/` SHALL cumplir la plantilla de `test-plans/READM
 - **WHEN** se validan los planes
 - **THEN** la validación falla nombrando el fichero y el paso
 
+#### Scenario: Texto que el gestor no mostraría
+- **GIVEN** un caso con una precondición escrita como párrafo, que el gestor no mostraría (solo muestra listas, y tablas en los datos de prueba)
+- **WHEN** se validan los planes
+- **THEN** la validación falla nombrando el fichero y el texto
+
 #### Scenario: Pantalla de origen desconocida
 - **GIVEN** un caso cuya pantalla no está en el mapa
 - **WHEN** se validan los planes
@@ -53,7 +58,7 @@ El gestor de planes SHALL ser una página estática, generada desde `test-plans/
 - la estrategia;
 - el mapa de la aplicación con sus capturas;
 - los planes, con filtros por tipología, prioridad, módulo y estado;
-- cada caso paso a paso.
+- cada caso paso a paso, con sus datos de prueba (también los que van en tabla).
 
 El informe de calidad SHALL enlazarla.
 
@@ -64,6 +69,10 @@ El informe de calidad SHALL enlazarla.
 #### Scenario: Leer un caso
 - **WHEN** abro un caso de regresión
 - **THEN** veo sus precondiciones, su técnica, su pantalla de origen y cada paso con su resultado esperado
+
+#### Scenario: Datos de prueba en tabla
+- **WHEN** abro un caso cuyos datos de prueba son una tabla de decisión
+- **THEN** veo la tabla con su cabecera y todas sus filas
 
 #### Scenario: Sin red
 - **WHEN** abro el gestor desde disco

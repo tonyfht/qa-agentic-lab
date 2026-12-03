@@ -62,7 +62,7 @@ main { padding: 24px 28px 64px; min-width: 0; }
 .howto span { color: var(--ink-2); font-size: 13px; }
 
 .typologies { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-.typology { text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--tc); border-radius: 12px; padding: 14px 16px; cursor: pointer; }
+.typology { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--tc); border-radius: 12px; padding: 14px 16px; cursor: pointer; }
 .typology:hover { background: var(--surface-2); }
 .typology .n { font-size: 26px; font-weight: 700; }
 .typology .name { font-weight: 600; }

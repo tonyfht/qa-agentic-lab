@@ -55,6 +55,20 @@ Then('el caso muestra precondiciones, técnica, pantalla de origen y cada paso c
   await expect(rows.first().locator('td').nth(2)).toHaveText(c.pasos[0].esperado)
 })
 
+When('abro el caso {string}', async ({ page }, id: string) => {
+  await page.getByTestId('case-list').getByRole('button', { name: new RegExp(`^${id}`) }).click()
+})
+
+Then('el caso muestra su tabla de datos de prueba con todas sus filas', async ({ page }) => {
+  const detail = page.getByTestId('case-detail')
+  const id = (await detail.getByRole('heading', { level: 2 }).textContent())!.split(' ')[0]
+  const table = loadPlans(root).data!.cases.find((x) => x.id === id)!.datosTabla!
+  const shown = detail.getByTestId('case-data-table')
+  await expect(shown.locator('thead th')).toHaveText(table.cabecera)
+  await expect(shown.locator('tbody tr')).toHaveCount(table.filas.length)
+  await expect(shown.locator('tbody tr').first().locator('td')).toHaveText(table.filas[0])
+})
+
 When('recorro todas sus secciones', async ({ page }) => {
   for (const name of ['Estrategia', 'Mapa de la aplicación', 'Planes y casos', 'Ciclos de ejecución', 'Cobertura', 'Resumen']) {
     await page.getByRole('navigation', { name: 'Secciones del gestor' }).getByRole('link', { name }).click()

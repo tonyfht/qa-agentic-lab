@@ -21,6 +21,11 @@ El repositorio SHALL montar la demo de los planes en cualquier ordenador con Nod
 - **WHEN** se ejecuta `npm run demo`
 - **THEN** la tienda responde en el 3400 y el gestor de planes en el 3430
 
+#### Scenario: Parar la demo
+- **GIVEN** la demo arrancada con `npm run demo`
+- **WHEN** se pulsa Ctrl+C, se cierra la ventana o la tienda o el gestor se paran solos
+- **THEN** se paran los dos y quedan libres los puertos 3400 y 3430; si fue por un fallo, termina con código de error
+
 #### Scenario: Node antiguo
 - **GIVEN** un ordenador con una versión de Node.js anterior a la 24
 - **WHEN** se ejecuta `npm run demo`

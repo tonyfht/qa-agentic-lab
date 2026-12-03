@@ -34,7 +34,7 @@ specs ni los `.feature` de la tienda.
 - flujos, roles y mensajes de error.
 
 **Entrega, versionado en `test-plans/`:**
-- **Mapa de la aplicación** (`mapa.yaml`): lo descubierto, con capturas.
+- **Mapa de la aplicación** (`mapa.json`): lo descubierto, con capturas.
 - **Estrategia de pruebas** (`estrategia.md`), inspirada en ISO/IEC/IEEE 29119-3. Recoge:
   - alcance y fuera de alcance;
   - análisis de riesgos (impacto × probabilidad);
@@ -181,6 +181,6 @@ En el repositorio no se nombra a ningún cliente.
 - `.claude/agents/qa-estratega.md` y `qa/agents/registry.ts`.
 - `test-plans/` (generado y versionado).
 - `plans/` (generador y plantilla del gestor, script `npm run plans`).
-- `report/template/index.html` (enlace).
+- `report/build.ts` y `report/template/report.js` (enlace).
 - `README.md`, `AGENTS.md` (puerto 3430 y agente) y `docs/demo-planes.md`.
 - Pruebas unitarias y E2E.

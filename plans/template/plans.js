@@ -170,6 +170,7 @@
       </dl>
       ${list('Precondiciones', c.precondiciones)}
       ${list('Datos de prueba', c.datos)}
+      ${dataTable(c)}
       ${c.mision ? `<h3>Misión</h3><p>${esc(c.mision)}</p>` : ''}
       ${c.duracion ? `<h3>Duración</h3><p>${esc(c.duracion)}</p>` : ''}
       ${list('Ideas para explorar', c.ideas)}
@@ -178,6 +179,16 @@
       <div class="gov" aria-label="Gobierno del caso">${gov}</div>`
   }
   const gov_index = (s) => ['generado', 'revisado', 'aprobado'].indexOf(s)
+
+  // Test data written as a table (decision tables, boundary values): shown as a table, under the data list if any.
+  function dataTable(c) {
+    const t = c.datosTabla
+    if (!t) return ''
+    const head = t.cabecera.map((h) => `<th scope="col">${esc(h)}</th>`).join('')
+    const rows = t.filas.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')
+    const title = c.datos.length ? '' : '<h3>Datos de prueba</h3>'
+    return `${title}<div class="table-wrap"><table class="data-table" data-testid="case-data-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
+  }
 
   function download(name, text) {
     const a = document.createElement('a')

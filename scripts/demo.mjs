@@ -81,20 +81,39 @@ const children = [
   spawn(`npx next start -p ${STORE}`, { cwd: root, stdio: 'inherit', shell: true }), // nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true -- comando literal
   spawn('npx tsx plans/serve.ts', { cwd: root, stdio: 'inherit', shell: true }), // nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true -- comando literal
 ]
-const stop = () => {
+// Stops the store and the manager with their whole process tree (npx → node), whatever ends the demo: Ctrl+C,
+// closing the terminal window (SIGHUP on Windows), a failed start or a child that dies on its own.
+let stopped = false
+const killChildren = () => {
+  if (stopped) return
+  stopped = true
   for (const c of children) {
-    if (isWindows && c.pid) spawnSync('taskkill', ['/pid', String(c.pid), '/T', '/F'], { stdio: 'ignore' })
+    if (c.exitCode !== null || !c.pid) continue
+    if (isWindows) spawnSync('taskkill', ['/pid', String(c.pid), '/T', '/F'], { stdio: 'ignore' })
     else c.kill('SIGTERM')
   }
-  process.exit(0)
 }
-process.on('SIGINT', stop)
-process.on('SIGTERM', stop)
+const stop = (code = 0) => {
+  killChildren()
+  process.exit(code)
+}
+process.on('exit', killChildren)
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) process.on(signal, () => stop(0))
+for (const [c, what] of [
+  [children[0], 'La tienda'],
+  [children[1], 'El gestor de planes'],
+]) {
+  c.on('exit', (code) => {
+    if (stopped) return
+    console.error(`\n✖ ${what} se ha parado (código ${code}). Se para todo; repite npm run demo.`)
+    stop(1)
+  })
+}
 
 const [storeUp, plansUp] = await Promise.all([waitFor(`http://localhost:${STORE}/api/health`, 90), waitFor(`http://localhost:${PLANS}/`, 60)])
 if (!storeUp || !plansUp) {
   console.error(`\n✖ No ha arrancado ${!storeUp ? 'la tienda' : 'el gestor de planes'}. Mira los mensajes de arriba.`)
-  stop()
+  stop(1)
 }
 
 console.log(`

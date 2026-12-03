@@ -58,6 +58,9 @@ Cuerpo en Markdown:
 | 1 | Buscar «lámpara» en la cabecera | Aparecen resultados con foto y precio |
 ```
 
+Los datos de prueba pueden ser una lista o una tabla (por ejemplo, la tabla de decisión o los valores límite de la
+técnica). Lo que no sea lista ni tabla no se mostraría en el gestor, y la validación lo señala.
+
 Un caso `uat` añade `## Criterios de aceptación` (una lista). Un caso `exploratoria` sustituye `## Pasos` por
 `## Misión`, `## Duración` e `## Ideas` (una lista).
 

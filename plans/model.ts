@@ -28,6 +28,11 @@ export interface Step {
   esperado: string
 }
 
+export interface DataTable {
+  cabecera: string[]
+  filas: string[][]
+}
+
 export interface PlanCase {
   file: string
   id: string
@@ -46,6 +51,10 @@ export interface PlanCase {
   fecha_aprobacion?: string
   precondiciones: string[]
   datos: string[]
+  /** Test data given as a table (decision tables, boundary values), shown as a table in the manager. */
+  datosTabla?: DataTable
+  /** Lines of list sections the manager would not show (QA-059: everything written is shown). */
+  sinMostrar: string[]
   pasos: Step[]
   criterios: string[]
   mision?: string
@@ -89,11 +98,28 @@ function cells(row: string): string[] {
   return inner.split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'))
 }
 
+const isListItem = (l: string) => /^\s*[-*]\s+/.test(l)
+const isTableRow = (l: string) => l.trim().startsWith('|')
+const isSeparatorRow = (c: string[]) => c.every((x) => /^:?-+:?$/.test(x))
+
 function listItems(body: string): string[] {
   return body
     .split(/\r?\n/)
-    .filter((l) => /^\s*[-*]\s+/.test(l))
+    .filter(isListItem)
     .map((l) => l.replace(/^\s*[-*]\s+/, '').trim())
+}
+
+/** The Markdown table of a section, if any: header row and body rows (separator row dropped). */
+function tableOf(body: string): DataTable | undefined {
+  const rows = body.split(/\r?\n/).filter(isTableRow).map(cells).filter((c) => !isSeparatorRow(c))
+  return rows.length > 1 ? { cabecera: rows[0], filas: rows.slice(1) } : undefined
+}
+
+/** Lines of a section that the manager would not show: neither list items nor (where allowed) table rows. */
+function unshownLines(body: string | undefined, allowTable: boolean): string[] {
+  return (body ?? '')
+    .split(/\r?\n/)
+    .filter((l) => l.trim() && !isListItem(l) && !(allowTable && isTableRow(l)))
 }
 
 /** Reads one case file: a `key: value` header between `---` and `##` sections (test-plans/README.md). */
@@ -112,10 +138,16 @@ export function parseCase(markdown: string, file: string): PlanCase {
   }
   const pasos = (sections['pasos'] ?? '')
     .split(/\r?\n/)
-    .filter((l) => l.trim().startsWith('|'))
+    .filter(isTableRow)
     .map(cells)
-    .filter((c) => !c.every((x) => /^:?-+:?$/.test(x)) && !/^#$/.test(c[0]))
+    .filter((c) => !isSeparatorRow(c) && !/^#$/.test(c[0]))
     .map((c) => ({ paso: c[1] ?? '', esperado: c[2] ?? '' }))
+  const sinMostrar = [
+    ...unshownLines(sections['precondiciones'], false).map((l) => `Precondiciones: ${l.trim()}`),
+    ...unshownLines(sections['datos de prueba'], true).map((l) => `Datos de prueba: ${l.trim()}`),
+    ...unshownLines(sections['criterios de aceptación'], false).map((l) => `Criterios de aceptación: ${l.trim()}`),
+    ...unshownLines(sections['ideas'], false).map((l) => `Ideas: ${l.trim()}`),
+  ]
   const text = (s?: string) => s?.replace(/\s+/g, ' ').trim() || undefined
   return {
     file,
@@ -127,6 +159,8 @@ export function parseCase(markdown: string, file: string): PlanCase {
     fecha_aprobacion: header.fecha_aprobacion || undefined,
     precondiciones: listItems(sections['precondiciones'] ?? ''),
     datos: listItems(sections['datos de prueba'] ?? ''),
+    datosTabla: tableOf(sections['datos de prueba'] ?? ''),
+    sinMostrar,
     pasos,
     criterios: listItems(sections['criterios de aceptación'] ?? ''),
     mision: text(sections['misión']),
@@ -177,6 +211,7 @@ export function checkCase(c: PlanCase, folder: string, screens: Set<string>): st
   if (c.estado && !STATES.includes(c.estado)) errors.push(`${where}: estado desconocido «${c.estado}»`)
   if (c.pantalla && !screens.has(c.pantalla)) errors.push(`${where}: la pantalla «${c.pantalla}» no está en el mapa`)
   if (c.precondiciones.length === 0) errors.push(`${where}: sin precondiciones`)
+  for (const line of c.sinMostrar ?? []) errors.push(`${where}: el gestor no mostraría «${line}» (usa una lista o, en datos, una tabla)`)
   if (c.tipologia === 'exploratoria') {
     if (!c.mision) errors.push(`${where}: exploratoria sin misión`)
     if (!c.duracion) errors.push(`${where}: exploratoria sin duración`)
