@@ -1,0 +1,268 @@
+{
+  "aplicacion": "La Tienda en Casa",
+  "url": "http://localhost:3400",
+  "roles": [
+    {
+      "id": "invitado",
+      "nombre": "Cliente sin cuenta",
+      "descripcion": "Navega, busca, filtra, ve fichas y gestiona el carrito y los cupones. Al pulsar «Tramitar pedido» se le envía a «Entrar»: no hay compra como invitado."
+    },
+    {
+      "id": "cliente",
+      "nombre": "Cliente registrado",
+      "descripcion": "Con sesión iniciada: la cabecera cambia «Entrar» por «Mis pedidos» y «Salir». Puede pagar, ver la confirmación y consultar solo sus propios pedidos. La propia web publica una cuenta de demostración en la pantalla «Entrar»."
+    },
+    {
+      "id": "cliente-nuevo",
+      "nombre": "Cliente que se registra",
+      "descripcion": "Crea la cuenta desde «Regístrate» (nombre, correo, contraseña). Tras registrarse queda con la sesión iniciada y vuelve a la página de la que venía (parámetro next), conservando el carrito."
+    }
+  ],
+  "pantallas": [
+    {
+      "id": "portada",
+      "nombre": "Portada",
+      "ruta": "/",
+      "modulo": "Escaparate",
+      "descripcion": "Escaparate de la colección de otoño con accesos a categorías, artículos mejor valorados, promoción de textil y novedades.",
+      "elementos": [
+        "Franja de ventajas: «Envío gratis desde 50 €», «Devolución en 30 días», «Pago simulado: no se cobra nada»",
+        "Cabecera: logo, buscador «Buscar en la tienda», enlaces Catálogo, Entrar, Carrito (n)",
+        "Menú Departamentos: Cocina, Textil, Decoración, Baño, Iluminación, Mejor valorados",
+        "Héroe «Tu casa, más acogedora esta temporada» con «Ver el catálogo» y «Mejor valorados»",
+        "Bloque «Compra por categoría» (5 categorías)",
+        "Bloque «Mejor valorados» (4 tarjetas, enlace «Ver más»)",
+        "Banner «15 % en textil con el cupón TEXTIL15» con «Ver textil»",
+        "Bloque «Novedades» (4 tarjetas)",
+        "Garantías y pie con columnas Tienda, Ayuda y Laboratorio, enlaces «Privacidad y cookies» y «Créditos de las fotos»"
+      ],
+      "reglas": [
+        "Cada tarjeta muestra foto, categoría, nombre, valoración, precio, disponibilidad («En stock» / «Quedan N» / «Agotado») y botón «Añadir … al carrito»",
+        "Etiqueta «Novedad» en algunos artículos",
+        "El pie indica «Envío gratis desde 50 €; si no, 4,95 €»"
+      ],
+      "captura": "capturas/portada.png"
+    },
+    {
+      "id": "catalogo",
+      "nombre": "Catálogo",
+      "ruta": "/catalogo",
+      "modulo": "Catálogo",
+      "descripcion": "Listado de los 24 artículos con búsqueda, filtros, ordenación y paginación. Los filtros viajan en la URL (q, category, minPrice, maxPrice, inStock, sort, page).",
+      "elementos": [
+        "Migas «Inicio › Catálogo» y contador «24 artículos»",
+        "Formulario «Buscar y filtrar»: Buscar, Categoría (Todas, Cocina (6), Textil (5), Decoración (5), Baño (4), Iluminación (4)), Precio Mínimo y Máximo, «Solo con stock», «Ordenar por» (Relevancia, Precio: de menor a mayor, Precio: de mayor a menor, Nombre, Mejor valorados), botón Aplicar",
+        "Lista «Filtros activos» con enlaces «Quitar filtro: …» y «Quitar filtros»",
+        "Paginación «Página 1 de 2», «Siguiente →», «← Anterior»"
+      ],
+      "reglas": [
+        "12 artículos por página",
+        "La búsqueda no distingue mayúsculas ni tildes, ignora espacios sobrantes y busca también en la descripción («marmol» encuentra la Lámpara de pie en arco)",
+        "Los límites de precio son inclusivos y aceptan coma o punto decimal (19,90–24,90 devuelve 5 artículos)",
+        "Filtros de precio inválidos se ignoran con aviso «Hemos ignorado algún filtro:»: «El precio mínimo no puede ser mayor que el máximo», «El precio mínimo no puede ser negativo», «El precio máximo «abc» no es un número»",
+        "«Solo con stock» se aplica al marcarlo, sin pulsar Aplicar, y excluye los agotados (Cocina pasa de 6 a 5)",
+        "Los artículos agotados (Reloj de pared minimalista, Sartén antiadherente 28 cm) no tienen botón de añadir",
+        "Contador en singular: «1 artículo»"
+      ],
+      "captura": "capturas/catalogo.png"
+    },
+    {
+      "id": "catalogo-sin-resultados",
+      "nombre": "Catálogo sin resultados",
+      "ruta": "/catalogo?q=xyzzy",
+      "modulo": "Catálogo",
+      "descripcion": "Estado vacío del catálogo cuando la búsqueda o los filtros no devuelven nada.",
+      "elementos": [
+        "Chip «Quitar filtro: «xyzzy»» y «Quitar filtros»",
+        "Mensaje «No hemos encontrado artículos»",
+        "Texto «Prueba con otras palabras o quita algún filtro.» y enlace «Ver todo el catálogo»"
+      ],
+      "reglas": ["El estado vacío ofrece una salida al catálogo completo"],
+      "captura": "capturas/busqueda-sin-resultados.png"
+    },
+    {
+      "id": "producto",
+      "nombre": "Ficha de producto",
+      "ruta": "/producto/{slug}",
+      "modulo": "Catálogo",
+      "descripcion": "Detalle de un artículo con precio, disponibilidad, selector de cantidad y recomendaciones de la misma categoría.",
+      "elementos": [
+        "Migas «Catálogo › {categoría}»",
+        "Nombre, valoración, precio con «IVA incluido», disponibilidad, descripción",
+        "Selector «Cantidad» y botón «Añadir al carrito»",
+        "Lista «Envío y devoluciones»",
+        "Bloque «También te puede gustar» (3 artículos de la misma categoría)"
+      ],
+      "reglas": [
+        "El selector de cantidad ofrece como máximo las unidades en stock (Lámpara de pie en arco, «Quedan 2»: opciones 1 y 2)",
+        "Al añadir aparece «Añadido al carrito» y sube el contador de la cabecera",
+        "Si se supera el stock acumulado en el carrito aparece «Solo puedes tener 2 unidades de este artículo» y el carrito no cambia"
+      ],
+      "captura": "capturas/producto.png"
+    },
+    {
+      "id": "producto-agotado",
+      "nombre": "Ficha de producto agotado",
+      "ruta": "/producto/reloj-pared-minimal",
+      "modulo": "Catálogo",
+      "descripcion": "Ficha de un artículo sin stock.",
+      "elementos": ["Disponibilidad «Agotado»", "Texto «Este artículo está agotado» en lugar del selector y el botón"],
+      "reglas": ["Un artículo agotado no se puede añadir al carrito"],
+      "captura": "capturas/producto-agotado.png"
+    },
+    {
+      "id": "producto-no-encontrado",
+      "nombre": "Artículo no encontrado",
+      "ruta": "/producto/no-existe",
+      "modulo": "Catálogo",
+      "descripcion": "Página de error para un enlace de producto que no existe (HTTP 404).",
+      "elementos": ["Título «Este artículo no existe»", "Texto «Puede que lo hayamos retirado o que el enlace esté mal escrito.»", "Enlace «Ir al catálogo»"],
+      "reglas": ["Responde con estado 404 y título de pestaña «Artículo no encontrado · La Tienda en Casa»"]
+    },
+    {
+      "id": "carrito",
+      "nombre": "Carrito",
+      "ruta": "/carrito",
+      "modulo": "Carrito",
+      "descripcion": "Paso 1 de la compra: líneas del carrito, progreso hacia el envío gratis, cupón y resumen de importes.",
+      "elementos": [
+        "Pasos de la compra: 1 Carrito, 2 Envío y pago, 3 Confirmación",
+        "Aviso «Te faltan X € para el envío gratis.» o «Tienes envío gratis» con barra de progreso",
+        "Cada línea: nombre enlazado, «precio / unidad», selector de cantidad, botón Eliminar, importe de la línea",
+        "Resumen: campo «Cupón de descuento» (placeholder BIENVENIDA10), Aplicar, botón «Quitar el cupón …», Subtotal, Descuento, Envío, Total, IVA incluido",
+        "Botón «Tramitar pedido»"
+      ],
+      "reglas": [
+        "Envío 4,95 € por debajo de 50 €; 0,00 € desde 50 €. El umbral se calcula sobre el subtotal ya descontado (44,80 − 4,48 = 40,32 → «Te faltan 9,68 €»)",
+        "IVA incluido del 21 % (304,60 € → 52,86 €)",
+        "Cantidad por línea de 1 a 10, o hasta el stock si es menor",
+        "Solo un cupón a la vez: aplicar otro sustituye al anterior",
+        "Los códigos no distinguen mayúsculas («textil15» se aplica como TEXTIL15)",
+        "Cupón inexistente: «El cupón NOEXISTE no existe»; el cupón ya aplicado se mantiene",
+        "TEXTIL15: 15 % solo sobre artículos de Textil (19,90 € → −2,99 €); sin textil: «TEXTIL15 solo se aplica a artículos de Textil»",
+        "BIENVENIDA10: 10 % del subtotal con compra mínima de 30,00 € («BIENVENIDA10 necesita una compra mínima de 30,00 €»)",
+        "ENVIOGRATIS: envío 0,00 € sin mínimo observado (descubierto por tanteo, no se anuncia en la web)",
+        "Si tras aplicar BIENVENIDA10 el subtotal baja de 30 €, el cupón sigue mostrado pero el descuento pasa a 0,00 €; se reactiva al volver a superar el mínimo"
+      ],
+      "captura": "capturas/carrito.png"
+    },
+    {
+      "id": "carrito-vacio",
+      "nombre": "Carrito vacío",
+      "ruta": "/carrito",
+      "modulo": "Carrito",
+      "descripcion": "Estado vacío del carrito con recomendaciones.",
+      "elementos": ["Título «Tu carrito está vacío»", "Texto «Añade artículos desde el catálogo o empieza por los favoritos de nuestros clientes.»", "Enlace «Ir al catálogo»", "Bloque «Los favoritos de nuestros clientes» (4 artículos)"],
+      "reglas": ["/checkout con el carrito vacío muestra «Tu carrito está vacío» e «Ir al catálogo»"]
+    },
+    {
+      "id": "entrar",
+      "nombre": "Entrar",
+      "ruta": "/cuenta/entrar",
+      "modulo": "Cuenta",
+      "descripcion": "Inicio de sesión. Destino de las rutas protegidas (checkout, pedidos) con el parámetro next.",
+      "elementos": ["Campos Correo y Contraseña", "Botón Entrar", "Enlace «Regístrate»", "Texto «Cuenta de demostración:» con correo y contraseña de prueba"],
+      "reglas": [
+        "Mismo mensaje «Correo o contraseña incorrectos» con campos vacíos o credenciales erróneas",
+        "La contraseña distingue mayúsculas",
+        "Tras entrar vuelve a la ruta indicada en next"
+      ],
+      "captura": "capturas/entrar.png"
+    },
+    {
+      "id": "registro",
+      "nombre": "Crear cuenta",
+      "ruta": "/cuenta/registro",
+      "modulo": "Cuenta",
+      "descripcion": "Alta de cliente con nombre, correo y contraseña.",
+      "elementos": ["Campos Nombre, Correo, Contraseña", "Botón «Crear cuenta»", "Texto «Es una tienda de demostración: usa datos ficticios.»"],
+      "reglas": [
+        "«El nombre es obligatorio»",
+        "«Escribe un correo válido»; un correo sin @ lo bloquea el propio navegador antes de enviar",
+        "«La contraseña necesita al menos 8 caracteres, una letra y un número» (abcdef1 y 12345678 se rechazan; abcdefg1 se acepta)",
+        "«Ya existe una cuenta con ese correo»",
+        "Tras crear la cuenta la sesión queda iniciada y se vuelve a next",
+        "La pantalla también se muestra con la sesión ya iniciada"
+      ],
+      "captura": "capturas/registro.png"
+    },
+    {
+      "id": "checkout",
+      "nombre": "Pagar",
+      "ruta": "/checkout",
+      "modulo": "Checkout",
+      "descripcion": "Paso 2 de la compra: datos de envío y pago simulado con resumen «Tu pedido». Requiere sesión.",
+      "elementos": [
+        "Grupo Envío: Nombre completo, Dirección, Ciudad, Código postal",
+        "Grupo «Pago (simulado)»: texto con la tarjeta de prueba 4242 4242 4242 4242 y remisión al README para las demás; Número de tarjeta, Caducidad (MM/AA) con placeholder 12/30, CVC",
+        "Botón «Pagar {total}»",
+        "Resumen «Tu pedido» con líneas, Subtotal, Descuento, Envío, Total y «Pago simulado: no se cobra nada y la tarjeta no se guarda.»"
+      ],
+      "reglas": [
+        "Sin sesión, /checkout redirige a /cuenta/entrar?next=%2Fcheckout",
+        "Envío vacío: un mensaje por campo obligatorio y aviso general «Revisa los datos de envío»",
+        "«El código postal debe tener 5 dígitos»",
+        "La tarjeta se valida después del envío y de un error en uno: «El número de tarjeta no es válido», «La caducidad debe tener el formato MM/AA» (vacía o 13/30), «La tarjeta ha caducado» (01/20), «El CVC debe tener 3 dígitos»",
+        "4242 4242 4242 4242 se acepta; 4000 0000 0000 0002 → «Tarjeta rechazada por el banco»; 4000 0000 0000 9995 → «Fondos insuficientes»",
+        "El botón muestra el total a pagar (p. ej. «Pagar 49,77 €»)"
+      ],
+      "captura": "capturas/checkout.png"
+    },
+    {
+      "id": "confirmacion",
+      "nombre": "Confirmación / detalle de pedido",
+      "ruta": "/cuenta/pedidos/{numero}",
+      "modulo": "Pedidos",
+      "descripcion": "Paso 3 de la compra (con ?nuevo=1) y detalle de un pedido propio.",
+      "elementos": [
+        "Mensaje «Gracias por tu pedido. Tu número es TC-000001.» (solo tras pagar)",
+        "Título «Pedido TC-000001», fecha y hora y estado «pagado»",
+        "Artículos, Subtotal, Descuento (código), Envío, Total",
+        "Dirección de envío y «Tarjeta de prueba •••• 4242»"
+      ],
+      "reglas": [
+        "Números de pedido con formato TC-NNNNNN",
+        "Tras pagar el contador del carrito vuelve a 0",
+        "El pedido de otro cliente muestra «Este pedido no existe» con «Ver mis pedidos»",
+        "Sin sesión redirige a Entrar con next"
+      ],
+      "captura": "capturas/confirmacion.png"
+    },
+    {
+      "id": "mis-pedidos",
+      "nombre": "Mis pedidos",
+      "ruta": "/cuenta/pedidos",
+      "modulo": "Pedidos",
+      "descripcion": "Historial de pedidos del cliente con sesión iniciada.",
+      "elementos": ["Lista «Pedidos» con número, fecha, unidades y total (p. ej. «TC-000001 30/11/2026 2 unidades 49,77 €»)", "Estado vacío «Todavía no has hecho ningún pedido.» con «Ver el catálogo»"],
+      "reglas": ["Cada cliente ve solo sus pedidos"],
+      "captura": "capturas/mis-pedidos.png"
+    },
+    {
+      "id": "privacidad",
+      "nombre": "Privacidad y cookies",
+      "ruta": "/privacidad",
+      "modulo": "Cumplimiento",
+      "descripcion": "Información de privacidad y tabla de cookies.",
+      "elementos": ["Tabla de cookies: session (7 días o hasta cerrar sesión) y cart_id (hasta cerrar el navegador), ambas «Necesaria»", "Sección «Tus datos»"],
+      "reglas": ["Sin analítica ni terceros", "Contraseñas con hash; de las tarjetas solo los cuatro últimos dígitos"],
+      "captura": "capturas/privacidad.png"
+    },
+    {
+      "id": "creditos",
+      "nombre": "Créditos de las fotos",
+      "ruta": "/creditos",
+      "modulo": "Escaparate",
+      "descripcion": "Atribución de las fotos de Unsplash.",
+      "elementos": ["Tabla «Fotos y sus autores» con columnas Foto, Autor y Licencia («Unsplash License»)"],
+      "reglas": ["Cada foto enlaza a su origen y a su autor"]
+    }
+  ],
+  "flujos": [
+    { "id": "compra-registro", "nombre": "Compra de un cliente nuevo que se registra al pagar", "pantallas": ["portada", "producto", "carrito", "entrar", "registro", "checkout", "confirmacion", "mis-pedidos"] },
+    { "id": "compra-cliente", "nombre": "Compra de un cliente registrado con cupón", "pantallas": ["portada", "catalogo", "producto", "carrito", "entrar", "checkout", "confirmacion"] },
+    { "id": "busqueda", "nombre": "Buscar y filtrar hasta la ficha", "pantallas": ["portada", "catalogo", "catalogo-sin-resultados", "producto"] },
+    { "id": "pago-rechazado", "nombre": "Pago rechazado y reintento", "pantallas": ["carrito", "checkout", "confirmacion"] },
+    { "id": "consulta-pedidos", "nombre": "Consulta del historial de pedidos", "pantallas": ["entrar", "mis-pedidos", "confirmacion"] }
+  ]
+}

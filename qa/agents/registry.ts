@@ -39,6 +39,12 @@ interface AgentEntry {
 /** The QA agents of the lab, in cycle order. The id is what the action log and the report use. */
 export const AGENTS = [
   {
+    id: 'estratega', file: 'qa-estratega.md', name: 'Estratega de pruebas', phase: 'Requisitos', family: 'diseno',
+    summary: 'Recorre en caja negra una aplicación sin documentar y entrega la estrategia y los planes de prueba por tipología.',
+    forbidden: 'Leer el código o las specs de la aplicación, o aprobar sus propios casos.',
+    stops: ['spec', 'design'], sample: 'test-plans/estrategia.md',
+  },
+  {
     id: 'revisor-specs', file: 'qa-revisor-specs.md', name: 'Revisor de specs', phase: 'Requisitos', family: 'diseno',
     summary: 'Lee cada especificación antes de probar nada y señala ambigüedades, huecos y requisitos que no se pueden comprobar.',
     forbidden: 'Modificar las specs: propone y una persona decide.',

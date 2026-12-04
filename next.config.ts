@@ -35,6 +35,9 @@ const nextConfig: NextConfig = {
   // Explicit root: the repo also contains tooling folders that Turbopack must not treat as workspaces.
   turbopack: { root: path.resolve(__dirname) },
   poweredByHeader: false,
+  // QA-067: an agent-run `next build` must not stop halfway to suggest an upgrade, or the demo setup would not be one
+  // command. Vulnerable dependencies are still caught by the security stage (npm audit) and Dependabot.
+  experimental: { agentUpgrade: false },
   // EXP-006: local photos only, served as WebP in the sizes the grids use (no remote patterns: no third parties).
   images: {
     formats: ['image/webp'],

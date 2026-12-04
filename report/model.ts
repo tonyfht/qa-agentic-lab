@@ -109,7 +109,8 @@ export interface ExecutiveModel {
   verdict: ReleaseVerdict
   /** Against the previous run; `previous` is null on the first run. */
   compare: { label: string; current: string; previous: string | null; better: boolean | null }[]
-  reporter: AgentActionView | null
+  /** `about` is the run the reading was written on: the latest one started before it (QA-037). */
+  reporter: (AgentActionView & { about: { label: string; current: boolean } | null }) | null
 }
 
 export interface AgentActionView {
@@ -292,6 +293,7 @@ export function executiveSummary(history: RunResult[]): ExecutiveModel {
   })
   const blocking = (r: RunResult) => blockingFindings(r.findings).length
   const latest = [...run.agentActions].filter((a) => a.agent === 'reportero').sort((a, b) => b.date.localeCompare(a.date))[0]
+  const aboutRun = latest && [...history].reverse().find((r) => Date.parse(r.startedAt) <= Date.parse(latest.date))
   return {
     verdict: releaseVerdict(history),
     compare: [
@@ -301,7 +303,15 @@ export function executiveSummary(history: RunResult[]): ExecutiveModel {
       row('Duración', runDurationMs(run), prev && runDurationMs(prev), false, formatDuration),
     ],
     reporter: latest
-      ? { date: latest.date, agent: 'Reportero', change: latest.change, action: latest.action, summary: latest.summary, artifacts: latest.artifacts }
+      ? {
+          date: latest.date,
+          agent: 'Reportero',
+          change: latest.change,
+          action: latest.action,
+          summary: latest.summary,
+          artifacts: latest.artifacts,
+          about: aboutRun ? { label: runLabel(aboutRun), current: aboutRun.runId === run.runId } : null,
+        }
       : null,
   }
 }

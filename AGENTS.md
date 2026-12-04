@@ -124,6 +124,8 @@ qa/
   results/            → contrato run-result v1, histórico y catálogo de requisitos
   publish.ts          → publicación en gh-pages (solo CI, solo main)
 report/               → generador del informe (template/ + build.ts + serve.ts); verdict.ts: recomendación de salida
+plans/                → gestor de planes de prueba (model.ts: lectura y validación; build.ts + serve.ts; template/)
+test-plans/           → estrategia y planes generados por el Estratega en caja negra (plantilla en su README)
 schemas/              → JSON Schema publicado del resultado de una ejecución
 .github/              → workflows, plantillas de PR e issues, CODEOWNERS, Dependabot
 docs/assets/          → logo y recursos del README
@@ -139,6 +141,7 @@ openspec/             → specs, cambios y archivo (fuente de verdad)
 | `npm run qa -- --stage <id>` | Una etapa (y sus previas). `governance` necesita `--pr-body <fichero>` |
 | `npm run qa -- --inject <defecto>` | Demostración con un defecto inyectado (`cupon`, `selector`, `caida`); nunca se publica |
 | `npm run report` | Informe con el histórico local en el 3420 |
+| `npm run plans` | Gestor de planes de prueba en el 3430 |
 | `npm run test:unit` | Solo las pruebas unitarias |
 | `node scripts/setup-branch-protection.mjs` | Reglas de protección de `main` (tras cambiar nombres de jobs) |
 
@@ -157,6 +160,7 @@ La demo completa se puede levantar en local además de en la demo pública.
 | **3400** | La Tienda en Casa (`npm run dev` / `npm start`) |
 | **3410** | Tienda levantada por las pruebas E2E (Playwright) |
 | **3420** | Vista previa local del informe de calidad (`npm run report`) |
+| **3430** | Gestor de planes de prueba (`npm run plans`) |
 
 No usar puertos de otros proyectos de la máquina: 3000 (Aigovia), 3100/3110/3120/3150/3200 (Pensend y su comité),
 3333, 5173 y 54321. Un puerto nuevo se elige libre y se añade a esta tabla.
@@ -167,6 +171,7 @@ No usar puertos de otros proyectos de la máquina: 3000 (Aigovia), 3100/3110/312
 
 | Agente | Función | Cuándo actúa | Definición |
 |---|---|---|---|
+| Estratega de pruebas | Recorre en caja negra una aplicación sin documentar y entrega estrategia y planes por tipología (humo, regresión, E2E, aceptación, exploratorias) | Requisitos (sin specs) | [`qa-estratega`](.claude/agents/qa-estratega.md) |
 | Revisor de specs | Detecta ambigüedad, requisitos no comprobables y huecos antes de diseñar pruebas | Requisitos | [`qa-revisor-specs`](.claude/agents/qa-revisor-specs.md) |
 | Analista | Explora la tienda y convierte las specs en `.feature` con riesgos y prioridades | Diseño | [`qa-analista`](.claude/agents/qa-analista.md) |
 | Diseñador de casos | Aplica técnicas (equivalencia, valores límite, tablas de decisión, *pairwise*) a los escenarios | Diseño | [`qa-disenador`](.claude/agents/qa-disenador.md) |

@@ -4,6 +4,7 @@ import { AGENTS, checkAgentDefinitions, checkAgentFlow, checkAgentPresentations,
 import { lintFeatures } from '../checks/gherkin'
 import { findBrokenLinks, markdownFiles, mermaidBlocks } from '../checks/markdown'
 import { lintAllSpecs, openspecValidate } from '../checks/specs'
+import { loadPlans } from '../../plans/model'
 import { checkQuarantine, QUARANTINE_FILE } from '../quarantine'
 import { loadRequirementCatalog } from '../results/requirements'
 import { validateMermaid } from '../checks/mermaid'
@@ -103,6 +104,15 @@ export const staticChecks: StaticCheck[] = [
         ...checkAgentPresentations(readme),
         ...readAgentActions(ctx.root).errors,
       ]
+      return errors.length === 0 ? { status: 'passed' } : { status: 'failed', message: errors.join('\n') }
+    },
+  },
+  {
+    id: 'test-plans',
+    title: 'Planes de prueba: plantilla, gobierno y cobertura',
+    requirements: ['QA-058', 'QA-059', 'QA-060', 'QA-064'],
+    async run(ctx) {
+      const { errors } = loadPlans(ctx.root)
       return errors.length === 0 ? { status: 'passed' } : { status: 'failed', message: errors.join('\n') }
     },
   },

@@ -1,166 +1,256 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-area="calidad">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Informe de calidad — QA Agentic Lab</title>
+<title>Calidad — QA Agentic Lab</title>
 <link rel="icon" href="assets/logo.svg">
 <link rel="stylesheet" href="assets/report.css">
+<link rel="stylesheet" href="assets/portal.css">
 <script src="assets/echarts.min.js"></script>
+<script src="assets/portal-data.js"></script>
 <script src="data.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <img src="assets/logo.svg" alt="QA Agentic Lab" class="logo">
-    <div class="meta" id="run-meta"></div>
-  </header>
-
+<script src="assets/portal.js"></script>
+<div class="subnav">
+  <div class="subnav-in" role="tablist" aria-label="Secciones del informe" id="tabs">
+    <button type="button" role="tab" id="t-resumen" aria-controls="p-resumen" data-tab="resumen">Resumen</button>
+    <button type="button" role="tab" id="t-ejecuciones" aria-controls="p-ejecuciones" data-tab="ejecuciones">Ejecuciones</button>
+    <button type="button" role="tab" id="t-tendencias" aria-controls="p-tendencias" data-tab="tendencias">Tendencias</button>
+    <button type="button" role="tab" id="t-tiempos" aria-controls="p-tiempos" data-tab="tiempos">Tiempos</button>
+    <button type="button" role="tab" id="t-cobertura" aria-controls="p-cobertura" data-tab="cobertura">Cobertura</button>
+    <button type="button" role="tab" id="t-experiencia" aria-controls="p-experiencia" data-tab="experiencia">Experiencia y seguridad</button>
+    <button type="button" role="tab" id="t-estabilidad" aria-controls="p-estabilidad" data-tab="estabilidad">Estabilidad y agentes</button>
+  </div>
+</div>
+<main class="wrap" id="main">
   <div class="banner demo" id="demo-banner" role="alert" data-testid="demo-banner" hidden></div>
-  <section aria-labelledby="h-exec" data-testid="executive">
-    <h2 id="h-exec">¿Podemos salir?</h2>
-    <p class="q">Recomendación calculada con reglas sobre esta ejecución y la anterior. La decisión de salir es de una persona.</p>
-    <div class="grid2">
-      <div class="card">
-        <div id="verdict" class="verdict" role="status"></div>
-        <ul id="verdict-reasons" class="reasons"></ul>
-      </div>
-      <div class="card">
-        <b>Frente a la ejecución anterior</b>
-        <div id="exec-compare"></div>
-        <b style="display:block;margin-top:12px">Lectura del Reportero</b>
-        <div id="exec-reporter"></div>
-      </div>
-    </div>
-  </section>
-  <div class="tiles" id="kpis"></div>
 
-  <section aria-labelledby="h-pipeline">
-    <h2 id="h-pipeline">Pipeline de esta ejecución</h2>
-    <p class="q"><b>¿Por qué etapas ha pasado el código y cómo ha ido cada una?</b></p>
-    <ol class="pipeline" id="pipeline"></ol>
-  </section>
-
-  <section aria-labelledby="h-trend" data-testid="chart-trend">
-    <h2 id="h-trend">Tendencia</h2>
-    <p class="q"><b>¿Estamos mejor o peor que antes?</b> Resultado de los tests en cada ejecución.</p>
-    <div class="card">
-      <div id="trend" class="chart" role="img" aria-label="Tests por estado en cada ejecución"></div>
-      <details><summary>Ver como tabla</summary><div id="trend-table"></div></details>
-    </div>
-  </section>
-
-  <div class="grid2">
-    <section aria-labelledby="h-stages" data-testid="chart-stages">
-      <h2 id="h-stages">Tiempo</h2>
-      <p class="q"><b>¿Dónde se va el tiempo del pipeline?</b> Duración por etapa en esta ejecución.</p>
-      <div class="card">
-        <div id="stages" class="chart short" role="img" aria-label="Duración por etapa"></div>
-        <details><summary>Ver como tabla</summary><div id="stages-table"></div></details>
+  <!-- Resumen: can we ship, the headline indicators and the pipeline of this run -->
+  <div role="tabpanel" id="p-resumen" aria-labelledby="t-resumen" class="tabpanel">
+    <section aria-labelledby="h-exec" data-testid="executive">
+      <h2 id="h-exec">¿Podemos salir?</h2>
+      <p class="q">Recomendación calculada con reglas sobre esta ejecución y la anterior. La decisión de salir es de una persona.</p>
+      <div class="grid2">
+        <div class="card">
+          <div id="verdict" class="verdict" role="status"></div>
+          <ul id="verdict-reasons" class="reasons"></ul>
+        </div>
+        <div class="card">
+          <b>Frente a la ejecución anterior</b>
+          <div id="exec-compare"></div>
+          <b style="display:block;margin-top:12px">Lectura del Reportero</b>
+          <div id="exec-reporter" data-testid="reporter"></div>
+        </div>
       </div>
     </section>
-    <section aria-labelledby="h-coverage" data-testid="chart-coverage">
-      <h2 id="h-coverage">Cobertura</h2>
-      <p class="q"><b>¿Cuánto de lo especificado está probado?</b> Requisitos por estado.</p>
-      <div class="card">
-        <div id="coverage" class="chart short" role="img" aria-label="Requisitos por estado"></div>
-        <details><summary>Ver como tabla</summary><div id="coverage-table"></div></details>
+
+    <section aria-labelledby="h-insights" data-testid="insights">
+      <h2 id="h-insights">Indicadores principales</h2>
+      <p class="q"><b>¿Cómo está la calidad hoy y hacia dónde va?</b> Valor de esta ejecución y, en la línea, las últimas ejecuciones.</p>
+      <div class="insights" id="insights"></div>
+    </section>
+
+    <section aria-labelledby="h-pipeline">
+      <h2 id="h-pipeline">Pipeline de esta ejecución</h2>
+      <p class="q"><b>¿Por qué etapas ha pasado el código y cómo ha ido cada una?</b></p>
+      <ol class="pipeline" id="pipeline"></ol>
+    </section>
+  </div>
+
+  <!-- Ejecuciones: the history, by what triggered each run -->
+  <div role="tabpanel" id="p-ejecuciones" aria-labelledby="t-ejecuciones" class="tabpanel" hidden>
+    <section aria-labelledby="h-runs" data-testid="runs">
+      <h2 id="h-runs">Ejecuciones</h2>
+      <p class="q"><b>¿Qué ha pasado últimamente?</b> Cada fila es una ejecución del pipeline. Elige una para ver su detalle.</p>
+      <div class="filters" role="group" aria-label="Filtrar por tipo de ejecución" id="event-filter"></div>
+      <div class="tiles" id="runs-kpis"></div>
+      <div class="grid-runs">
+        <div class="card scroll"><table id="runs-table" data-testid="runs-table"></table></div>
+        <div class="card run-detail" id="run-detail" data-testid="run-detail" aria-live="polite"></div>
       </div>
     </section>
   </div>
 
-  <section aria-labelledby="h-gaps" data-testid="gaps">
-    <h2 id="h-gaps">Huecos</h2>
-    <p class="q"><b>¿Dónde están los huecos?</b> Requisitos de cada capacidad por estado: dónde falta probar o algo falla.</p>
-    <div class="card">
-      <div id="gaps" class="chart tall" role="img" aria-label="Requisitos por capacidad y estado"></div>
-      <details><summary>Ver como tabla</summary><div id="gaps-table" data-testid="capability-table"></div></details>
-    </div>
-  </section>
-
-  <section aria-labelledby="h-trace" data-testid="traceability">
-    <h2 id="h-trace">Trazabilidad</h2>
-    <p class="q"><b>¿Qué requisitos están cubiertos y cuáles fallan?</b> Cada requisito con sus pruebas y su último resultado.</p>
-    <div class="card scroll"><table id="trace"></table></div>
-    <div id="untraced"></div>
-  </section>
-
-  <section aria-labelledby="h-exp" data-testid="experience">
-    <h2 id="h-exp">Experiencia</h2>
-    <p class="q"><b>¿Es usable y rápida?</b> Lighthouse por página, prueba de carga y accesibilidad de esta ejecución.</p>
-    <div class="tiles" id="exp-kpis"></div>
-    <div class="grid2" style="margin-top:12px">
+  <!-- Tendencias -->
+  <div role="tabpanel" id="p-tendencias" aria-labelledby="t-tendencias" class="tabpanel" hidden>
+    <section aria-labelledby="h-trend" data-testid="chart-trend">
+      <h2 id="h-trend">Tendencia</h2>
+      <p class="q"><b>¿Estamos mejor o peor que antes?</b> Resultado de los tests en cada ejecución.</p>
       <div class="card">
-        <div id="exp-lighthouse" class="chart short" role="img" aria-label="Puntuaciones de Lighthouse por página"></div>
-        <details><summary>Ver como tabla</summary><div id="exp-lighthouse-table"></div></details>
+        <div id="trend" class="chart" role="img" aria-label="Tests por estado en cada ejecución"></div>
+        <details><summary>Ver como tabla</summary><div id="trend-table"></div></details>
       </div>
-      <div class="card">
-        <div id="exp-trend" class="chart short" role="img" aria-label="Rendimiento medio por ejecución"></div>
-        <details><summary>Ver como tabla</summary><div id="exp-trend-table"></div></details>
-      </div>
-    </div>
-    <div class="card" style="margin-top:12px"><b>Accesibilidad (WCAG 2.1 AA)</b><ul id="exp-a11y" class="a11y"></ul></div>
-  </section>
-
-  <section aria-labelledby="h-sec" data-testid="security">
-    <h2 id="h-sec">Seguridad y cumplimiento</h2>
-    <p class="q"><b>¿Es segura y cumple?</b> Hallazgos de SAST, dependencias, licencias y DAST de esta ejecución, con las excepciones aceptadas.</p>
-    <div class="tiles" id="sec-kpis"></div>
-    <div class="grid2" style="margin-top:12px">
-      <div class="card">
-        <div id="sec-chart" class="chart short" role="img" aria-label="Hallazgos por fuente y gravedad"></div>
-        <details><summary>Ver como tabla</summary><div id="sec-table"></div></details>
-      </div>
-      <div class="card">
-        <b>Controles de esta ejecución</b>
-        <ul id="sec-checks" class="a11y"></ul>
-        <b style="display:block;margin-top:12px">Excepciones aceptadas</b>
-        <div id="sec-accepted"></div>
-      </div>
-    </div>
-  </section>
-
-  <section aria-labelledby="h-agents" data-testid="agents">
-    <h2 id="h-agents">Agentes de IA</h2>
-    <p class="q"><b>¿Qué ha hecho la IA?</b> Actuaciones registradas por cada agente y las últimas que han hecho.</p>
+    </section>
     <div class="grid2">
-      <div class="card">
-        <div id="agents-chart" class="chart short" role="img" aria-label="Actuaciones por agente"></div>
-        <details><summary>Ver como tabla</summary><div id="agents-table"></div></details>
-      </div>
-      <div class="card"><ol class="actions" id="agents-latest"></ol></div>
+      <section aria-labelledby="h-success" data-testid="chart-success">
+        <h2 id="h-success">Tasa de éxito</h2>
+        <p class="q"><b>¿Cuántas ejecuciones salen en verde?</b> Porcentaje en verde de las 10 anteriores a cada ejecución.</p>
+        <div class="card">
+          <div id="success-trend" class="chart short" role="img" aria-label="Tasa de éxito del pipeline por ejecución"></div>
+          <details><summary>Ver como tabla</summary><div id="success-table"></div></details>
+        </div>
+      </section>
+      <section aria-labelledby="h-blocking" data-testid="chart-blocking">
+        <h2 id="h-blocking">Seguridad en el tiempo</h2>
+        <p class="q"><b>¿Aparecen hallazgos que bloquean?</b> Hallazgos de seguridad sin excepción aceptada por ejecución.</p>
+        <div class="card">
+          <div id="blocking-trend" class="chart short" role="img" aria-label="Hallazgos que bloquean por ejecución"></div>
+          <details><summary>Ver como tabla</summary><div id="blocking-table"></div></details>
+        </div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section aria-labelledby="h-stab" data-testid="stability">
-    <h2 id="h-stab">Estabilidad</h2>
-    <p class="q"><b>¿Es estable la suite?</b> Porcentaje de tests que solo pasaron al reintentar en cada una de las últimas ejecuciones.</p>
+  <!-- Tiempos -->
+  <div role="tabpanel" id="p-tiempos" aria-labelledby="t-tiempos" class="tabpanel" hidden>
+    <section aria-labelledby="h-times" data-testid="times">
+      <h2 id="h-times">Tiempos</h2>
+      <p class="q"><b>¿Dónde se va el tiempo?</b> Duración típica del pipeline, la de cada etapa en las últimas ejecuciones y los tests más lentos.</p>
+      <div class="tiles" id="times-kpis"></div>
+      <div class="card" style="margin-top:12px">
+        <div id="stage-timeline" class="chart" role="img" aria-label="Duración de cada etapa por ejecución"></div>
+        <details><summary>Ver como tabla</summary><div id="stage-timeline-table"></div></details>
+      </div>
+    </section>
     <div class="grid2">
-      <div class="card">
-        <div id="stab-chart" class="chart short" role="img" aria-label="Porcentaje de tests inestables por ejecución"></div>
-        <details><summary>Ver como tabla</summary><div id="stab-table"></div></details>
-      </div>
-      <div class="card">
-        <b>Tests más inestables</b>
-        <div id="stab-unstable"></div>
-        <b style="display:block;margin-top:12px">En cuarentena</b>
-        <div id="stab-quarantine"></div>
-      </div>
+      <section aria-labelledby="h-stages" data-testid="chart-stages">
+        <h2 id="h-stages">Tiempo de esta ejecución</h2>
+        <p class="q"><b>¿Dónde se va el tiempo del pipeline?</b> Duración por etapa en esta ejecución.</p>
+        <div class="card">
+          <div id="stages" class="chart short" role="img" aria-label="Duración por etapa"></div>
+          <details><summary>Ver como tabla</summary><div id="stages-table"></div></details>
+        </div>
+      </section>
+      <section aria-labelledby="h-slowest">
+        <h2 id="h-slowest">Tests más lentos</h2>
+        <p class="q"><b>¿Qué pruebas tardan más?</b> Las diez más lentas de esta ejecución.</p>
+        <div class="card scroll" id="slowest" data-testid="slowest"></div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section aria-labelledby="h-ops" data-testid="operations">
-    <h2 id="h-ops">Agentes de operación</h2>
-    <p class="q"><b>¿Qué han reparado los agentes?</b> De quién es cada fallo de esta ejecución según el triaje, y lo que han hecho el Sanador, el Detector de inestables y el Triaje.</p>
-    <div class="tiles" id="ops-kpis"></div>
-    <div class="grid2" style="margin-top:12px">
-      <div class="card"><b>Fallos de esta ejecución</b><div id="ops-failures"></div></div>
-      <div class="card"><b>Actuaciones</b><ol class="actions" id="ops-actions"></ol></div>
+  <!-- Cobertura -->
+  <div role="tabpanel" id="p-cobertura" aria-labelledby="t-cobertura" class="tabpanel" hidden>
+    <div class="grid2">
+      <section aria-labelledby="h-coverage" data-testid="chart-coverage">
+        <h2 id="h-coverage">Cobertura</h2>
+        <p class="q"><b>¿Cuánto de lo especificado está probado?</b> Requisitos por estado.</p>
+        <div class="card">
+          <div id="coverage" class="chart short" role="img" aria-label="Requisitos por estado"></div>
+          <details><summary>Ver como tabla</summary><div id="coverage-table"></div></details>
+        </div>
+      </section>
+      <section aria-labelledby="h-pyramid" data-testid="chart-pyramid">
+        <h2 id="h-pyramid">Pirámide de pruebas</h2>
+        <p class="q"><b>¿Con qué tipo de prueba?</b> Pruebas de esta ejecución por tipología.</p>
+        <div class="card">
+          <div id="pyramid" class="chart short" role="img" aria-label="Pruebas por tipología"></div>
+          <details><summary>Ver como tabla</summary><div id="pyramid-table"></div></details>
+        </div>
+      </section>
     </div>
-  </section>
+
+    <section aria-labelledby="h-gaps" data-testid="gaps">
+      <h2 id="h-gaps">Huecos</h2>
+      <p class="q"><b>¿Dónde están los huecos?</b> Requisitos de cada capacidad por estado: dónde falta probar o algo falla.</p>
+      <div class="card">
+        <div id="gaps" class="chart tall" role="img" aria-label="Requisitos por capacidad y estado"></div>
+        <details><summary>Ver como tabla</summary><div id="gaps-table" data-testid="capability-table"></div></details>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-trace" data-testid="traceability">
+      <h2 id="h-trace">Trazabilidad</h2>
+      <p class="q"><b>¿Qué requisitos están cubiertos y cuáles fallan?</b> Cada requisito con sus pruebas y su último resultado.</p>
+      <div class="card scroll"><table id="trace"></table></div>
+      <div id="untraced"></div>
+    </section>
+  </div>
+
+  <!-- Experiencia y seguridad -->
+  <div role="tabpanel" id="p-experiencia" aria-labelledby="t-experiencia" class="tabpanel" hidden>
+    <section aria-labelledby="h-exp" data-testid="experience">
+      <h2 id="h-exp">Experiencia</h2>
+      <p class="q"><b>¿Es usable y rápida?</b> Lighthouse por página, prueba de carga y accesibilidad de esta ejecución.</p>
+      <div class="tiles" id="exp-kpis"></div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="card">
+          <div id="exp-lighthouse" class="chart short" role="img" aria-label="Puntuaciones de Lighthouse por página"></div>
+          <details><summary>Ver como tabla</summary><div id="exp-lighthouse-table"></div></details>
+        </div>
+        <div class="card">
+          <div id="exp-trend" class="chart short" role="img" aria-label="Rendimiento medio por ejecución"></div>
+          <details><summary>Ver como tabla</summary><div id="exp-trend-table"></div></details>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px"><b>Accesibilidad (WCAG 2.1 AA)</b><ul id="exp-a11y" class="a11y"></ul></div>
+    </section>
+
+    <section aria-labelledby="h-sec" data-testid="security">
+      <h2 id="h-sec">Seguridad y cumplimiento</h2>
+      <p class="q"><b>¿Es segura y cumple?</b> Hallazgos de SAST, dependencias, licencias y DAST de esta ejecución, con las excepciones aceptadas.</p>
+      <div class="tiles" id="sec-kpis"></div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="card">
+          <div id="sec-chart" class="chart short" role="img" aria-label="Hallazgos por fuente y gravedad"></div>
+          <details><summary>Ver como tabla</summary><div id="sec-table"></div></details>
+        </div>
+        <div class="card">
+          <b>Controles de esta ejecución</b>
+          <ul id="sec-checks" class="a11y"></ul>
+          <b style="display:block;margin-top:12px">Excepciones aceptadas</b>
+          <div id="sec-accepted"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Estabilidad y agentes -->
+  <div role="tabpanel" id="p-estabilidad" aria-labelledby="t-estabilidad" class="tabpanel" hidden>
+    <section aria-labelledby="h-stab" data-testid="stability">
+      <h2 id="h-stab">Estabilidad</h2>
+      <p class="q"><b>¿Es estable la suite?</b> Porcentaje de tests que solo pasaron al reintentar en cada una de las últimas ejecuciones.</p>
+      <div class="grid2">
+        <div class="card">
+          <div id="stab-chart" class="chart short" role="img" aria-label="Porcentaje de tests inestables por ejecución"></div>
+          <details><summary>Ver como tabla</summary><div id="stab-table"></div></details>
+        </div>
+        <div class="card">
+          <b>Tests más inestables</b>
+          <div id="stab-unstable"></div>
+          <b style="display:block;margin-top:12px">En cuarentena</b>
+          <div id="stab-quarantine"></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-ops" data-testid="operations">
+      <h2 id="h-ops">Agentes de operación</h2>
+      <p class="q"><b>¿Qué han reparado los agentes?</b> De quién es cada fallo de esta ejecución según el triaje, y lo que han hecho el Sanador, el Detector de inestables y el Triaje.</p>
+      <div class="tiles" id="ops-kpis"></div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="card"><b>Fallos de esta ejecución</b><div id="ops-failures"></div></div>
+        <div class="card"><b>Actuaciones</b><ol class="actions" id="ops-actions"></ol></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-agents" data-testid="agents">
+      <h2 id="h-agents">Agentes de IA</h2>
+      <p class="q"><b>¿Qué ha hecho la IA?</b> Actuaciones registradas por cada agente y las últimas que han hecho. Qué hace cada uno: área <a href="agentes.html">Agentes</a>.</p>
+      <div class="grid2">
+        <div class="card">
+          <div id="agents-chart" class="chart short" role="img" aria-label="Actuaciones por agente"></div>
+          <details><summary>Ver como tabla</summary><div id="agents-table"></div></details>
+        </div>
+        <div class="card"><ol class="actions" id="agents-latest"></ol></div>
+      </div>
+    </section>
+  </div>
 
   <footer class="note" id="footer"></footer>
-</div>
+</main>
 <script src="assets/report.js"></script>
 </body>
 </html>

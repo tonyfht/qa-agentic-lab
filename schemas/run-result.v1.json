@@ -38,6 +38,16 @@
             "ci"
           ]
         },
+        "event": {
+          "type": "string",
+          "enum": [
+            "push",
+            "nocturna",
+            "manual",
+            "pull_request",
+            "local"
+          ]
+        },
         "workflowRunUrl": {
           "type": "string",
           "format": "uri"
@@ -335,6 +345,7 @@
           "agent": {
             "type": "string",
             "enum": [
+              "estratega",
               "revisor-specs",
               "analista",
               "disenador",
