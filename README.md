@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/tonyfht/qa-agentic-lab/actions/workflows/pipeline.yml"><img src="https://github.com/tonyfht/qa-agentic-lab/actions/workflows/pipeline.yml/badge.svg" alt="Pipeline de calidad"></a>
-  <a href="https://tonyfht.github.io/qa-agentic-lab/"><img src="https://img.shields.io/badge/informe-GitHub%20Pages-4f46e5" alt="Informe de calidad"></a>
+  <a href="https://tonyfht.github.io/qa-agentic-lab/"><img src="https://img.shields.io/badge/portal%20de%20calidad-GitHub%20Pages-4f46e5" alt="Portal de calidad"></a>
 </p>
 
 **QA Agentic Lab** es un laboratorio abierto para aprender **otra forma de hacer QA**: ni la tradicional, revisando a
@@ -16,9 +16,20 @@ Para enseñarlo hay una tienda online pequeña, **La Tienda en Casa**, construid
 cambio pasa por el mismo camino: especificación → código → escenarios en lenguaje natural (Gherkin) → pruebas →
 informe. Puedes recorrerlo con la guía de abajo o ejecutarlo tú mismo.
 
+Lo que produce se ve en el [**portal de calidad**](https://tonyfht.github.io/qa-agentic-lab/), publicado tras cada
+ejecución de `main`. Tiene tres áreas:
+- **Calidad**: ¿podemos salir?, indicadores, tendencias, tiempos y cobertura;
+- **Planes de prueba**: la estrategia y los planes generados por la IA;
+- **Agentes**: qué hace cada agente de IA en el ciclo.
+
+<p align="center">
+  <a href="https://tonyfht.github.io/qa-agentic-lab/"><img src="docs/assets/portal-calidad.webp" alt="Portal de calidad, área Calidad: barra con las áreas Calidad, Planes de prueba y Agentes; pestañas Resumen, Ejecuciones, Tendencias, Tiempos, Cobertura, Experiencia y seguridad, y Estabilidad y agentes; la recomendación Sí, se puede salir con sus motivos, la comparación con la ejecución anterior y los indicadores principales" width="760"></a>
+</p>
+
 > **Estado:** laboratorio completo. Los cambios de la [hoja de ruta](openspec/PROJECT.md#hoja-de-ruta) están
 > hechos: una tienda online con fotos y compra de principio a fin, seis etapas de calidad, doce agentes de IA con sus
-> límites, planes de prueba generados en caja negra y un informe que termina en una recomendación de salida.
+> límites, planes de prueba generados en caja negra y un portal de calidad que termina en una recomendación de
+> salida.
 
 ## Ruta de la visita
 
@@ -41,8 +52,8 @@ Sigue los pasos en orden. Cada uno dice qué abrir y qué deberías ver.
    los doce, lee [Conoce a los agentes](#conoce-a-los-agentes) o abre
    el área [Agentes](https://tonyfht.github.io/qa-agentic-lab/agentes.html) del portal y elige uno: verás en qué
    paradas del ciclo interviene y qué hace.
-6. **Sin documentación, un plan de pruebas.** Abre el
-   [gestor de planes](https://tonyfht.github.io/qa-agentic-lab/planes/) (o `npm run plans` y
+6. **Sin documentación, un plan de pruebas.** Abre el área
+   [Planes de prueba](https://tonyfht.github.io/qa-agentic-lab/planes/) del portal (o `npm run plans` y
    <http://localhost:3430>). Verás lo que el [Estratega de pruebas](.claude/agents/qa-estratega.md) entregó tras
    recorrer la tienda **en caja negra**, sin leer código ni specs:
    - el mapa de pantallas;
@@ -52,6 +63,8 @@ Sigue los pasos en orden. Cada uno dice qué abrir y qué deberías ver.
 
    En *Cobertura*, cuántos requisitos reales descubrió y cuáles se le escaparon. Es el primer paso para un equipo que
    hoy prueba sin plan; el [guion de la demo](docs/demo-planes.md) lo cuenta en cinco minutos.
+
+   <a href="https://tonyfht.github.io/qa-agentic-lab/planes/"><img src="docs/assets/portal-planes.webp" alt="Área Planes de prueba del portal: 15 pantallas descubiertas, 61 casos, 16 minutos de exploración y 34 de 41 requisitos descubiertos; cómo se ha generado en cinco pasos y un plan por tipología" width="720"></a>
 7. **La tienda.** Ejecuta `npm run dev` (ver [Ejecútalo tú](#ejecútalo-tú)) y abre <http://localhost:3400>.
    Verás una tienda online de verdad, con fotos, categorías y ofertas. Busca "algodón" desde la cabecera (encuentra
    artículos escritos sin tilde) y en el catálogo prueba los filtros: se aplican al momento, cada uno queda como un
@@ -109,9 +122,10 @@ Sigue los pasos en orden. Cada uno dice qué abrir y qué deberías ver.
 
    En la trazabilidad, cada requisito aparece con sus pruebas por tipo: por ejemplo, `CAT-004` cubierto a la vez
    por pruebas de interfaz, de API y unitarias.
-16. **¿Podemos salir?** Vuelve al principio del [informe publicado](https://tonyfht.github.io/qa-agentic-lab/). Verás
-   la recomendación de salida (*sí*, *con reservas* o *no*) con sus motivos y la comparación con la ejecución
-   anterior. La calcula una [regla que se puede leer](report/verdict.ts), no la IA. El
+16. **¿Podemos salir?** Vuelve a la pestaña [Resumen](https://tonyfht.github.io/qa-agentic-lab/#resumen) del
+   portal. Verás la recomendación de salida (*sí*, *con reservas* o *no*) con sus motivos, la comparación con la
+   ejecución anterior y ocho indicadores con su evolución. La calcula una
+   [regla que se puede leer](report/verdict.ts), no la IA. El
    [Reportero](qa/agents/reviews/reportero-2026-10-21.md) la cuenta en lenguaje de negocio y puede discrepar, pero
    no cambiarla. Y la decisión de salir sigue siendo de una persona.
 17. **El gobierno.** Abre la [plantilla de Pull Request](.github/pull_request_template.md). Verás que todo cambio dice
@@ -140,7 +154,7 @@ flowchart LR
   B["2 · Tienda en el runner<br/>build y arranque"] --> E["3 · Smoke y E2E<br/>Gherkin · API · accesibilidad · visual"]
   B --> P["4 · Rendimiento y carga<br/>Lighthouse · k6"]
   B --> S["5 · Seguridad y cumplimiento<br/>Semgrep · npm audit · licencias · SBOM · ZAP"]
-  E --> D["6 · Informe<br/>histórico y gráficos"]
+  E --> D["6 · Informe<br/>portal: calidad · planes · agentes"]
   P --> D
   S --> D
   D --> F["7 · Publicar<br/>GitHub Pages, solo main"]
@@ -196,7 +210,7 @@ trabajo concreto y algo que **no puede hacer**: así la IA ayuda en todo el cicl
 sobre el flujo, con lo que hicieron en la última ejecución, abre el área
 [**Agentes**](https://tonyfht.github.io/qa-agentic-lab/agentes.html) del portal.
 
-<a href="https://tonyfht.github.io/qa-agentic-lab/agentes.html"><img src="docs/assets/agentes-flujo.webp" alt="Página Agentes de QA en este flujo: la línea del ciclo con sus paradas, del requisito al informe, y una calle por agente; el Triaje aparece seleccionado e interviene en el informe y tras un fallo" width="760"></a>
+<a href="https://tonyfht.github.io/qa-agentic-lab/agentes.html"><img src="docs/assets/agentes-flujo.webp" alt="Área Agentes del portal: la barra común, la ficha del agente elegido, la línea del ciclo con sus paradas, del requisito al informe, y una calle por agente; el Triaje aparece seleccionado e interviene en el informe y tras un fallo" width="760"></a>
 
 *En la página puedes elegir cada agente: se resaltan sus paradas y aparece su ficha. Aquí, el Triaje.*
 
@@ -335,8 +349,8 @@ npx playwright install chromium
 | Ejecutar una sola etapa | `npm run qa -- --stage e2e` | Etapas: `static`, `build`, `e2e`, `performance`, `security`, `report` |
 | Romper la tienda a propósito | `npm run qa -- --stage e2e --inject cupon` | Defectos: `cupon` (producto), `selector` (test), `caida` (entorno). Triaje en `reports/runs/<id>/triaje.md` tras `--stage report` |
 | Medir rendimiento y carga | `npm run qa -- --stage performance` | Lighthouse en 3 páginas y k6 con 20 usuarios (si está instalado) |
-| Ver el informe con mi histórico | `npm run report` | <http://localhost:3420> |
-| Ver los agentes sobre el flujo | `npm run report` | <http://localhost:3420/agentes.html> |
+| Ver el portal con mi histórico | `npm run report` | <http://localhost:3420> (Calidad), `/planes/` y `/agentes.html` |
+| Ver los agentes sobre el flujo | `npm run report` | <http://localhost:3420/agentes.html#agente=estratega> (elige uno) |
 | Montar la demo de los planes en un comando | `npm run demo` | Instala, construye y abre <http://localhost:3430> y <http://localhost:3400> ([guion](docs/demo-planes.md)) |
 | Leer y ejecutar los planes de prueba | `npm run plans` | <http://localhost:3430> (o abre `reports/planes/index.html` desde disco) |
 
@@ -372,7 +386,7 @@ inventados).
 | [`.claude/agents/`](.claude/agents/) | La definición de cada agente de QA: función, herramientas y lo que tiene prohibido |
 | [`qa/`](qa/) | El orquestador del pipeline (`npm run qa`), el formato de resultados, el registro y las revisiones de los agentes, el triaje, la estabilidad, la cuarentena y la guardia del Sanador |
 | [`compliance/`](compliance/) | La política de licencias y las excepciones de seguridad aceptadas, cada una con su motivo |
-| [`report/`](report/) | El generador del informe de calidad, la recomendación de salida y la página de agentes |
+| [`report/`](report/) | El generador del portal de calidad: el informe en pestañas, sus indicadores, la recomendación de salida, la página de agentes y la barra común |
 | [`test-plans/`](test-plans/) | La estrategia y los planes de prueba que generó el Estratega en caja negra, con su plantilla |
 | [`plans/`](plans/) | El gestor de planes de prueba: lectura, validación, ciclos de ejecución y exportación a Excel |
 | [`schemas/`](schemas/) | El formato publicado del resultado de cada ejecución (JSON Schema) |
