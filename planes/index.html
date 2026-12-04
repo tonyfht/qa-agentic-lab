@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es" data-area="planes">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planes de prueba — QA Agentic Lab</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/plans.css">
+<link rel="stylesheet" href="assets/portal.css">
+<script src="assets/portal-data.js"></script>
+<script src="data.js"></script>
+<script src="assets/csv.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<script src="assets/portal.js"></script>
+<div class="layout">
+  <nav class="side subnav" aria-label="Secciones del gestor">
+    <ul id="nav">
+      <li><a href="#resumen" data-view="resumen">Resumen</a></li>
+      <li><a href="#estrategia" data-view="estrategia">Estrategia</a></li>
+      <li><a href="#mapa" data-view="mapa">Mapa de la aplicación</a></li>
+      <li><a href="#planes" data-view="planes">Planes y casos</a></li>
+      <li><a href="#ciclos" data-view="ciclos">Ciclos de ejecución</a></li>
+      <li><a href="#cobertura" data-view="cobertura">Cobertura</a></li>
+    </ul>
+  </nav>
+  <main id="main" tabindex="-1">
+    <div class="top">
+      <div><span class="title">Planes de prueba</span> · <span class="sub" id="app-meta"></span></div>
+      <div class="origin" id="origin" data-testid="origin"></div>
+    </div>
+    <section id="view-resumen" class="view" aria-labelledby="h-resumen">
+      <h1 id="h-resumen">De no tener nada a un plan de pruebas</h1>
+      <p class="lead">El Estratega de pruebas recorrió la aplicación <b>en caja negra</b>, sin documentación, sin código y sin especificaciones, y dejó esta estrategia v1. Las personas la revisan, la aprueban y la ejecutan.</p>
+      <div class="tiles" id="tiles"></div>
+      <h2>Cómo se ha generado</h2>
+      <ol class="howto" id="howto"></ol>
+      <h2>Un plan por tipología</h2>
+      <div class="typologies" id="typologies"></div>
+    </section>
+
+    <section id="view-estrategia" class="view" aria-labelledby="h-estrategia" hidden>
+      <h1 id="h-estrategia">Estrategia de pruebas</h1>
+      <div class="doc-layout">
+        <nav class="toc" aria-label="Índice de la estrategia"><ul id="toc"></ul></nav>
+        <article class="doc" id="strategy"></article>
+      </div>
+    </section>
+
+    <section id="view-mapa" class="view" aria-labelledby="h-mapa" hidden>
+      <h1 id="h-mapa">Mapa de la aplicación</h1>
+      <p class="lead">Lo que el agente descubrió navegando: pantallas, reglas que observó, flujos y roles. Cada caso de prueba dice en qué pantalla nació.</p>
+      <h2>Flujos</h2>
+      <ul class="flows" id="flows"></ul>
+      <h2>Roles</h2>
+      <ul class="roles" id="roles"></ul>
+      <h2>Pantallas</h2>
+      <div class="screens" id="screens"></div>
+    </section>
+
+    <section id="view-planes" class="view" aria-labelledby="h-planes" hidden>
+      <h1 id="h-planes">Planes y casos</h1>
+      <div class="filters" role="group" aria-label="Filtrar por tipología" id="typology-filter"></div>
+      <div class="filters selects">
+        <label>Prioridad <select id="f-prioridad"><option value="">Todas</option><option>P1</option><option>P2</option><option>P3</option></select></label>
+        <label>Módulo <select id="f-modulo"><option value="">Todos</option></select></label>
+        <label>Estado <select id="f-estado"><option value="">Todos</option><option value="generado">Generado por IA</option><option value="revisado">Revisado</option><option value="aprobado">Aprobado</option></select></label>
+        <label class="grow">Buscar <input type="search" id="f-texto" placeholder="cupón, tarjeta, filtro…"></label>
+        <button type="button" class="btn" id="export-cases" data-testid="export-cases">Exportar a Excel</button>
+      </div>
+      <p class="count" id="case-count" role="status" data-testid="case-count"></p>
+      <div class="cases-layout">
+        <div class="case-list" id="case-list" data-testid="case-list"></div>
+        <article class="case-detail" id="case-detail" data-testid="case-detail" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <section id="view-ciclos" class="view" aria-labelledby="h-ciclos" hidden>
+      <h1 id="h-ciclos">Ciclos de ejecución</h1>
+      <p class="lead">Un ciclo es una ejecución de un plan, por ejemplo «Humo, versión 2.3». Quien prueba marca cada caso y el avance se ve al momento.</p>
+      <p class="note">Demostración: los ciclos se guardan en este navegador. Un gestor real los guardaría en un servidor, para todo el equipo.</p>
+      <form class="new-cycle" id="new-cycle">
+        <label>Nombre del ciclo <input id="cycle-name" required placeholder="Humo, versión 2.3"></label>
+        <label>Plan <select id="cycle-typology"></select></label>
+        <button type="submit" class="btn primary">Crear ciclo</button>
+        <span class="error" id="cycle-error" role="alert"></span>
+      </form>
+      <div id="cycles" data-testid="cycles"></div>
+    </section>
+
+    <section id="view-cobertura" class="view" aria-labelledby="h-cobertura" hidden>
+      <h1 id="h-cobertura">¿Cuánto ha descubierto sin documentación?</h1>
+      <p class="lead">Esta aplicación sí tiene especificaciones, pero el agente no las leyó. Aquí se comparan: qué requisitos reales cubren los casos generados en caja negra y cuáles se le escaparon, y por qué.</p>
+      <div id="coverage" data-testid="coverage"></div>
+    </section>
+  </main>
+</div>
+<script src="assets/plans.js"></script>
+</body>
+</html>

@@ -27,9 +27,10 @@
   const actionsText = (n) => `${n} ${n === 1 ? 'actuación' : 'actuaciones'}`
   let selected = null
 
-  $('run-meta').innerHTML =
-    `<a href="index.html">← Volver al informe</a> · ejecución <b>${esc(data.run.label)}</b> · ${esc(data.run.origin)}<br>` +
-    '<button class="toggle" id="theme" type="button">Cambiar tema</button>'
+  const COUNT_WORDS = ['Cero', 'Un', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez', 'Once', 'Doce', 'Trece', 'Catorce']
+  const countWord = COUNT_WORDS[agents.length] ?? String(agents.length)
+  $('agent-count').textContent = countWord
+  $('agent-count-all').textContent = countWord.toLowerCase()
   $('footer').textContent = `Datos del registro de agentes y de la ejecución ${data.run.label} · QA Agentic Lab`
 
   // Chips: "Todos" plus one per agent, buttons with aria-pressed.
@@ -232,11 +233,6 @@
   }
 
   document.addEventListener('keydown', (e) => e.key === 'Escape' && selected && select(null))
-  $('theme').addEventListener('click', () => {
-    const root = document.documentElement
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
-    root.dataset.theme = dark ? 'light' : 'dark'
-  })
   let resizeTimer
   let lastWide = null
   window.addEventListener('resize', () => {

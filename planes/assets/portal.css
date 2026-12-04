@@ -1,0 +1,36 @@
+/* Shared bar and sub-navigation of the portal (QA-068). Uses the colour tokens each page already defines. */
+.portal-bar { position: relative; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); }
+.pb-in { max-width: 1240px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 20px; }
+.pb-brand { display: flex; flex: none; }
+.pb-brand img { height: 38px; width: auto; display: block; }
+:root[data-theme="dark"] .pb-brand img { filter: invert(1) hue-rotate(180deg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pb-brand img { filter: invert(1) hue-rotate(180deg); } }
+.pb-areas { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2, rgba(127, 127, 127, .12)); }
+.pb-area { display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 9px; color: var(--ink-2); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.pb-area:hover { color: var(--ink); }
+.pb-area[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+.pb-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+.pb-planes .pb-dot { background: var(--accent, #0d9488); }
+.pb-agentes .pb-dot { background: var(--fam-operacion, #8a5a0b); }
+.pb-run { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.pb-run code { font-size: 12px; }
+.pb-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2, rgba(127, 127, 127, .12)); color: var(--ink-2); }
+.pb-chip.ok { color: var(--good-ink); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.pb-chip.warn { color: var(--warning-ink); background: color-mix(in srgb, var(--warning) 18%, transparent); }
+.pb-chip.bad { color: var(--critical-ink); background: color-mix(in srgb, var(--critical) 14%, transparent); }
+.pb-theme { border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 4px 9px; cursor: pointer; font: inherit; }
+
+/* Second row: the sections of the current area, as tabs or links. Scrolls on its own on a narrow screen. */
+.subnav { position: sticky; top: 0; z-index: 15; background: var(--surface); border-bottom: 1px solid var(--border); }
+.subnav-in { max-width: 1240px; margin: 0 auto; padding: 0 16px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.subnav-in > a, .subnav-in > button { border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; padding: 11px 12px 9px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+.subnav-in > a:hover, .subnav-in > button:hover { color: var(--ink); }
+.subnav-in > [aria-selected="true"], .subnav-in > [aria-current="page"] { color: var(--brand); border-bottom-color: var(--brand); }
+
+@media (max-width: 960px) { .pb-meta { display: none; } }
+@media (max-width: 640px) {
+  .pb-in { flex-wrap: wrap; gap: 8px 12px; }
+  .pb-areas { order: 3; width: 100%; }
+  .pb-area { flex: 1; justify-content: center; padding: 7px 6px; font-size: 13px; }
+  .pb-dot { display: none; }
+}
