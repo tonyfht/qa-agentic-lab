@@ -81,7 +81,7 @@ La pestaña Tiempos SHALL responder "¿Dónde se va el tiempo?" con la duración
 ## MODIFIED Requirements
 
 ### Requirement: QA-037 Resumen ejecutivo
-El informe SHALL abrir con la sección "¿Podemos salir?", que muestre la recomendación con sus motivos, la comparación con la ejecución anterior (tests superados, requisitos cubiertos, hallazgos bloqueantes y duración) y la última lectura del Reportero con su fecha. Si esa lectura no es de la ejecución mostrada, SHALL indicar de qué ejecución es. La recomendación SHALL presentarse como recomendación, no como decisión. El resumen de la ejecución en GitHub Actions SHALL incluir la recomendación y sus motivos.
+El informe SHALL abrir con "¿Podemos salir?": la recomendación con sus motivos, la comparación con la ejecución anterior (tests superados, requisitos cubiertos, hallazgos bloqueantes y duración) y la última lectura del Reportero con su fecha y, si no es de la ejecución mostrada, de cuál es. La recomendación SHALL presentarse como recomendación, no como decisión, y el resumen de la ejecución en GitHub Actions SHALL incluirla con sus motivos.
 
 #### Scenario: Informe con veredicto
 - **WHEN** se abre el informe de una ejecución en verde

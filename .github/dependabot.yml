@@ -10,8 +10,14 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # Menores y parches juntos; cada versión mayor llega en su propio PR y se revisa por separado.
       npm:
         patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      # typescript-eslint (ESLint de Next.js) aún no soporta TypeScript 7: se retoma cuando lo haga.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -22,3 +28,4 @@ updates:
     groups:
       actions:
         patterns: ['*']
+        update-types: [minor, patch]
