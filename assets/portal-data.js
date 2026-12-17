@@ -1,1 +1,1 @@
-window.QAL_PORTAL = {"plans":true,"run":{"label":"#133","branch":"main","sha":"8eb72fd","event":"nocturna","eventLabel":"nocturna","verdict":"si","verdictTitle":"Sí, se puede salir","workflowRunUrl":"https://github.com/tonyfht/qa-agentic-lab/actions/runs/49843257766"},"root":""};
+window.QAL_PORTAL = {"plans":true,"run":{"label":"#134","branch":"main","sha":"8eb72fd","event":"nocturna","eventLabel":"nocturna","verdict":"si","verdictTitle":"Sí, se puede salir","workflowRunUrl":"https://github.com/tonyfht/qa-agentic-lab/actions/runs/50046179059"},"root":""};
